@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scenario Timer — EMS Sim Lab</title>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/site.css">
+<style>
+  .layout { display: grid; grid-template-columns: 1fr 440px; gap: 20px; align-items: start; }
+  @media (max-width: 1020px) { .layout { grid-template-columns: 1fr; } }
+
+  /* ---- Clock ---- */
+  .stage { text-align: center; padding: 22px 22px 24px; }
+  .run-name { max-width: 560px; margin: 0 auto 6px; text-align: left; }
+  .run-name input { font-size: 1.1rem; font-weight: 600; }
+  .clock { font: 700 clamp(4.5rem, 13vw, 8.5rem) var(--mono); line-height: 1; letter-spacing: -.02em; margin: 18px 0 6px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .clock.running { color: var(--green); }
+  .clock.paused { color: var(--text); }
+  .clock.warn { color: var(--amber); }
+  .clock.over { color: #ff6b6b; }
+  .clock-meta { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 6px 0 4px; }
+  .pill { font: 600 .85rem var(--font); padding: 4px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel-2); }
+  .pill b { font-family: var(--mono); }
+  .pill.warn { border-color: var(--amber); color: var(--amber); }
+  .pill.over { border-color: #ff8a80; color: #ff8a80; }
+
+  .controls { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 14px 0 6px; }
+  .btn.go { font-size: 1.15rem; padding: 12px 34px; min-width: 170px; justify-content: center; }
+  .btn.go.pause { background: var(--panel-2); border-color: var(--amber); color: var(--amber); }
+  .btn.armed { border-color: var(--red); color: #ff8a80; }
+
+  .alert { margin: 14px auto 0; max-width: 640px; border: 1px solid var(--amber); border-left: 6px solid var(--amber); border-radius: 10px; background: rgba(244,162,89,.1); padding: 12px 16px; text-align: left; font-size: 1.05rem; }
+  .alert b { color: var(--amber); font-family: var(--mono); margin-right: 6px; }
+
+  /* ---- Quick-log buttons ---- */
+  .quick { margin: 18px auto 0; max-width: 760px; text-align: left; }
+  .quick h3 { font-size: 1rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin: 0 0 8px; }
+  .qgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+  .qbtn { font: 600 .92rem var(--font); text-align: left; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel-2); color: var(--text); cursor: pointer; display: flex; gap: 8px; align-items: flex-start; line-height: 1.25; }
+  .qbtn:hover { border-color: var(--muted); }
+  .qbtn:active { transform: translateY(1px); }
+  .qbtn .k { font: 600 .72rem var(--mono); color: var(--muted); border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; margin-top: 1px; }
+  .qbtn.stage-btn { border-color: rgba(78,168,222,.55); }
+  .qbtn.crit-btn { border-color: rgba(76,195,138,.55); }
+  .qbtn.flash { background: rgba(76,195,138,.22); border-color: var(--green); }
+  @media (max-width: 560px) { .qgrid { grid-template-columns: 1fr 1fr; } }
+  .note-row { display: flex; gap: 8px; margin-top: 10px; }
+  .note-row input { flex: 1; }
+
+  /* ---- Big display ---- */
+  body.big .topbar, body.big .page-head, body.big .side, body.big .hide-big { display: none !important; }
+  body.big .layout { grid-template-columns: 1fr; }
+  body.big .wrap { max-width: none; }
+  body.big .clock { font-size: min(26vh, 17vw); margin-top: 4vh; }
+  body.big .run-name input { pointer-events: none; background: transparent; border: 0; text-align: center; font-size: 1.8rem; }
+  body.big .alert { font-size: 1.5rem; }
+
+  /* ---- Side panel ---- */
+  .side { display: flex; flex-direction: column; gap: 16px; }
+  .side h2 { font-size: 1.2rem; margin: 0; }
+  .side-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .hint { color: var(--muted); font-size: .84rem; margin: 6px 0 10px; }
+  .list { display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow: auto; margin: 8px 0 10px; }
+  .q-row { display: grid; grid-template-columns: 1fr 30px; gap: 6px; align-items: center; }
+  .cp-row { display: grid; grid-template-columns: 62px 1fr 30px; gap: 6px; align-items: center; }
+  .cp-row input[type=number] { text-align: center; padding: 6px 4px; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .set-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+  .check { display: flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--text); text-transform: none; letter-spacing: 0; font-weight: 500; margin: 0; cursor: pointer; }
+  .check input { width: auto; accent-color: var(--red); }
+
+  .log { list-style: none; padding: 0; margin: 8px 0 0; max-height: 420px; overflow: auto; font-size: .88rem; }
+  .log li { display: grid; grid-template-columns: 86px 1fr 26px; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--line); align-items: start; }
+  .log .e { font: 600 .95rem var(--mono); color: var(--text); padding-top: 1px; }
+  .log .w { display: block; white-space: nowrap; color: var(--muted); font: .72rem var(--mono); }
+  .log .lbl { font-weight: 700; }
+  .log .lbl.k-sys { color: var(--muted); }
+  .log .lbl.k-stage { color: var(--blue); }
+  .log .lbl.k-check { color: var(--amber); }
+  .log input { padding: 3px 6px; font-size: .82rem; margin-top: 3px; background: transparent; border-color: transparent; color: var(--muted); }
+  .log input:hover, .log input:focus { border-color: var(--line); background: #0b121a; color: var(--text); }
+  .log .x { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: .9rem; padding: 2px; }
+  .log .x:hover { color: #ff8a80; }
+  .log .empty { display: block; color: var(--muted); border: 0; }
+  [hidden] { display: none !important; }
+
+  /* ---- Printed timeline (only shows on paper) ---- */
+  #printDoc { display: none; }
+  .paper .meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 10px 0 4px; }
+  .paper .meta div { border: 1px solid #999; padding: 5px 7px; }
+  .paper .meta small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .05em; color: #555; }
+  .paper td.time { font-family: var(--mono); white-space: nowrap; width: 72px; }
+  .paper td.clock-t { font-family: var(--mono); white-space: nowrap; width: 86px; color: #555; }
+  .paper tr.k-sys td { color: #666; }
+  .paper tr.k-check td { font-weight: 700; }
+  .paper tr.k-d20 td { color: #444; font-style: italic; }
+  .paper .notes { border: 1px solid #999; min-height: 120px; }
+  @media print {
+    .layout, .no-print { display: none !important; }
+    #printDoc { display: block; }
+    .paper tr { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="page-head" style="margin-bottom:16px">
+    <h1>⏱️ Scenario Timer</h1>
+    <p class="muted" style="margin:0">A run clock for the scenario. Tap a button the moment learners do something and it's logged with the time since the run started. Set a time limit and timed checkpoints (for example, epinephrine within 5 minutes) to get an alert when they come due. Copy or print the timeline for the debrief.</p>
+  </div>
+
+  <div class="layout">
+    <section class="panel stage">
+      <div class="run-name">
+        <label for="runName" class="hide-big">Scenario</label>
+        <input id="runName" placeholder="Scenario name (optional)">
+      </div>
+
+      <div class="clock" id="clock" aria-live="off">00:00</div>
+      <div class="clock-meta">
+        <span class="pill" id="limitPill" hidden></span>
+        <span class="pill" id="startPill">Not started</span>
+      </div>
+
+      <div class="controls">
+        <button class="btn primary go" id="goBtn">▶ Start</button>
+      </div>
+      <div class="controls hide-big">
+        <button class="btn small" id="resetBtn">↺ New run</button>
+        <button class="btn small" id="bigBtn">⛶ Big display</button>
+      </div>
+      <div class="controls" id="exitBig" hidden><button class="btn small" onclick="setBig(false)">✕ Exit big display</button></div>
+
+      <div class="alert" id="alert" hidden></div>
+
+      <div class="quick">
+        <h3>Log an action</h3>
+        <div class="qgrid" id="qgrid"></div>
+        <div class="note-row">
+          <input id="noteIn" placeholder="Type a note and press Enter (e.g. &quot;missed pulse check&quot;)" aria-label="Note">
+          <button class="btn" id="noteBtn">Log note</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="side">
+      <section class="panel">
+        <div class="side-head">
+          <h2>Timeline</h2>
+          <div class="btnrow">
+            <button class="btn small" id="copyLog">Copy</button>
+            <button class="btn small" id="printBtn">🖨 Print</button>
+            <button class="btn small ghost" id="undoBtn" title="Remove the most recent entry">Undo last</button>
+          </div>
+        </div>
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="incD20"> Include D20 rolls from this run when copying or printing</label>
+        <ul class="log" id="log"></ul>
+      </section>
+
+      <section class="panel">
+        <div class="side-head">
+          <h2>Setup</h2>
+          <button class="btn small" id="pullBtn" title="Fill the name, time limit, buttons and checkpoints from the scenario open in Scenario Builder">Pull from scenario</button>
+        </div>
+        <div class="set-row" style="margin-top:12px">
+          <div><label for="limitIn">Time limit (minutes)</label><input type="number" id="limitIn" min="0" max="240" step="1"></div>
+          <div style="padding-bottom:8px"><label class="check"><input type="checkbox" id="soundIn"> Beep on alerts</label></div>
+        </div>
+        <p class="hint">0 = no limit. The clock turns amber in the last 2 minutes and red when time is up. It keeps counting either way.</p>
+
+        <h3 style="margin-top:14px">Checkpoints</h3>
+        <p class="hint" style="margin-top:0">An alert shows and is logged when the clock reaches each minute mark.</p>
+        <div class="list" id="cpList"></div>
+        <div class="btnrow"><button class="btn small" id="addCp">+ Add checkpoint</button></div>
+
+        <h3 style="margin-top:18px">Action buttons</h3>
+        <p class="hint" style="margin-top:0">Keys 1–9 tap the first nine. Space starts and pauses the clock.</p>
+        <div class="list" id="qList"></div>
+        <div class="btnrow">
+          <button class="btn small" id="addQ">+ Add button</button>
+          <button class="btn small ghost" id="restoreQ">Restore default buttons</button>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Printed debrief timeline -->
+  <div id="printDoc"><div class="paper" id="doc"></div></div>
+</main>
+
+<script src="../assets/common.js"></script>
+<script>
+const KEY = 'emssim.timer.v1';
+const SCEN_KEY = 'emssim.scenario.draft';
+const D20_KEY = 'emssim.d20.v2';
+
+/* =====================================================================
+   DEFAULTS — generic action buttons; edit freely on the page.
+   ===================================================================== */
+const DEFAULT_BUTTONS = [
+  'Patient contact', 'Primary assessment', 'Oxygen applied', 'Vitals obtained',
+  'Monitor / 12-lead', 'IV / IO access', 'Medication given', 'Airway intervention',
+  'CPR started', 'Shock delivered', 'ALS / backup requested', 'Transport decision', 'Report / handoff'
+].map(name => ({ name, kind: '' }));
+
+const clone = o => JSON.parse(JSON.stringify(o));
+const blankRun = () => ({ start: null, pauses: [], log: [], fired: [] });
+const newId = () => Math.random().toString(36).slice(2, 9);
+
+let state = Object.assign({
+  name: '', limit: 15, sound: false, incD20: true,
+  buttons: clone(DEFAULT_BUTTONS), checkpoints: [], run: blankRun()
+}, store.get(KEY) || {});
+state.checkpoints.forEach(c => { if (!c.id) c.id = newId(); });
+function save() { store.set(KEY, state); }
+
+/* ---------- Time math ----------
+   run.start  = wall-clock ms when Start was first pressed
+   run.pauses = [[from, to|null], ...]; an open pause means the clock is stopped */
+const R = () => state.run;
+const isStarted = () => R().start != null;
+const isPaused = () => { const p = R().pauses; return p.length > 0 && p[p.length - 1][1] == null; };
+const isRunning = () => isStarted() && !isPaused();
+function elapsedAt(t) {
+  if (!isStarted()) return 0;
+  let ms = t - R().start;
+  for (const [a, b] of R().pauses) ms -= Math.max(0, Math.min(t, b == null ? t : b) - Math.max(a, R().start));
+  return Math.max(0, ms);
+}
+const elapsed = () => elapsedAt(Date.now());
+function fmt(ms) {
+  const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60;
+  const p = n => String(n).padStart(2, '0');
+  return h ? `${h}:${p(m)}:${p(ss)}` : `${p(Math.floor(s / 60))}:${p(ss)}`;
+}
+const wall = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+/* ---------- Clock ---------- */
+const clockEl = document.getElementById('clock'), goBtn = document.getElementById('goBtn');
+function tick() {
+  const ms = elapsed(), lim = (+state.limit || 0) * 60000;
+  clockEl.textContent = fmt(ms);
+  clockEl.className = 'clock ' + (!isStarted() ? '' : isPaused() ? 'paused' : 'running');
+  const lp = document.getElementById('limitPill');
+  lp.hidden = !lim;
+  if (lim) {
+    const left = lim - ms;
+    lp.className = 'pill' + (left <= 0 ? ' over' : left <= 120000 ? ' warn' : '');
+    lp.innerHTML = left > 0 ? `Time left <b>${fmt(left + 999)}</b>` : `Over by <b>${fmt(-left)}</b>`;
+    if (isStarted() && left <= 0) clockEl.classList.add('over');
+    else if (isStarted() && left <= 120000) clockEl.classList.add('warn');
+  }
+  document.getElementById('startPill').innerHTML = !isStarted() ? 'Not started'
+    : `Started <b>${wall(R().start)}</b>${isPaused() ? ' · paused' : ''}`;
+  if (isRunning()) checkCheckpoints(ms);
+}
+function renderGo() {
+  goBtn.textContent = !isStarted() ? '▶ Start' : isPaused() ? '▶ Resume' : '❚❚ Pause';
+  goBtn.classList.toggle('pause', isRunning());
+}
+function toggleRun() {
+  const now = Date.now();
+  if (!isStarted()) { R().start = now; addLog('Run started', 'sys'); }
+  else if (isPaused()) { R().pauses[R().pauses.length - 1][1] = now; addLog('Resumed', 'sys'); }
+  else { addLog('Paused', 'sys'); R().pauses.push([now, null]); }
+  save(); renderGo(); tick();
+}
+goBtn.onclick = toggleRun;
+
+let resetArmed = null;
+document.getElementById('resetBtn').onclick = e => {
+  const b = e.currentTarget;
+  if (!resetArmed && R().log.length) {
+    b.textContent = 'Click again to clear the timeline'; b.classList.add('armed');
+    resetArmed = setTimeout(() => { resetArmed = null; b.textContent = '↺ New run'; b.classList.remove('armed'); }, 3000);
+    return;
+  }
+  clearTimeout(resetArmed); resetArmed = null; b.textContent = '↺ New run'; b.classList.remove('armed');
+  state.run = blankRun(); save(); renderGo(); renderLog(); hideAlert(); tick(); toast('Ready for a new run');
+};
+
+/* ---------- Checkpoints & alerts ---------- */
+let alertTimer = null;
+function showAlert(html) {
+  const a = document.getElementById('alert'); a.innerHTML = html; a.hidden = false;
+  clearTimeout(alertTimer); alertTimer = setTimeout(hideAlert, 15000);
+  if (state.sound) beep();
+}
+function hideAlert() { document.getElementById('alert').hidden = true; }
+document.getElementById('alert').onclick = hideAlert;
+
+function checkCheckpoints(ms) {
+  state.checkpoints.forEach(c => {
+    const at = (+c.min || 0) * 60000, id = c.id + '@' + c.min;
+    if (at > 0 && ms >= at && !R().fired.includes(id)) {
+      R().fired.push(id);
+      addLog(`Checkpoint ${fmt(at)}: ${c.text || 'time check'}`, 'check', at);
+      showAlert(`<b>${fmt(at)}</b>${escapeHtml(c.text || 'Checkpoint reached')}`);
+    }
+  });
+  const lim = (+state.limit || 0) * 60000, id = 'limit:' + state.limit;
+  if (lim && ms >= lim && !R().fired.includes(id)) {
+    R().fired.push(id);
+    addLog(`Time limit reached (${state.limit} min)`, 'check', lim);
+    showAlert(`<b>${fmt(lim)}</b>Time limit reached.`);
+  }
+}
+
+let audioCtx = null;
+function beep() {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.25].forEach(d => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime + d;
+      o.frequency.value = 880; o.connect(g); g.connect(audioCtx.destination);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.start(t); o.stop(t + 0.2);
+    });
+  } catch (e) {}
+}
+
+/* ---------- Quick-log buttons ---------- */
+function renderQuick() {
+  document.getElementById('qgrid').innerHTML = state.buttons.map((b, i) =>
+    `<button class="qbtn ${b.kind === 'stage' ? 'stage-btn' : b.kind === 'crit' ? 'crit-btn' : ''}" data-q="${i}">${i < 9 ? `<span class="k">${i + 1}</span>` : ''}<span>${escapeHtml(b.kind === 'stage' ? 'Stage: ' + b.name : b.name)}</span></button>`).join('');
+}
+function tapQuick(i) {
+  const b = state.buttons[i]; if (!b) return;
+  if (!isStarted()) toggleRun();
+  addLog(b.kind === 'stage' ? 'Stage: ' + b.name : b.name, b.kind === 'stage' ? 'stage' : '');
+  const el = document.querySelector(`[data-q="${i}"]`);
+  if (el) { el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 400); }
+}
+document.getElementById('qgrid').onclick = e => { const b = e.target.closest('[data-q]'); if (b) tapQuick(+b.dataset.q); };
+
+const noteIn = document.getElementById('noteIn');
+function logNote() {
+  const v = noteIn.value.trim(); if (!v) { noteIn.focus(); return; }
+  if (!isStarted()) toggleRun();
+  addLog('Note', '', null, v); noteIn.value = '';
+}
+document.getElementById('noteBtn').onclick = logNote;
+noteIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); logNote(); } });
+
+/* ---------- Timeline ---------- */
+function addLog(label, kind, atElapsed, note) {
+  const t = Date.now();
+  R().log.push({ t, e: atElapsed != null ? atElapsed : elapsedAt(t), label, kind: kind || '', note: note || '' });
+  R().log.sort((a, b) => a.e - b.e || a.t - b.t);
+  save(); renderLog();
+}
+function renderLog() {
+  const log = R().log, el = document.getElementById('log');
+  el.innerHTML = log.length ? log.map((l, i) => `
+    <li data-i="${i}">
+      <span class="e">${fmt(l.e)}<span class="w">${wall(l.t)}</span></span>
+      <span><span class="lbl k-${l.kind || 'action'}">${escapeHtml(l.label)}</span>
+        <input data-note value="${escapeHtml(l.note)}" placeholder="add note" aria-label="Note"></span>
+      <button class="x" data-del="${i}" aria-label="Remove entry" title="Remove">✕</button>
+    </li>`).join('') : '<li class="empty">Nothing logged yet. Press Start or tap an action.</li>';
+  el.scrollTop = el.scrollHeight;
+}
+document.getElementById('log').addEventListener('input', e => {
+  if (!e.target.matches('[data-note]')) return;
+  R().log[+e.target.closest('li').dataset.i].note = e.target.value; save();
+});
+document.getElementById('log').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]'); if (!d) return;
+  R().log.splice(+d.dataset.del, 1); save(); renderLog();
+});
+document.getElementById('undoBtn').onclick = () => {
+  const log = R().log; if (!log.length) return;
+  let k = 0; log.forEach((l, i) => { if (l.t >= log[k].t) k = i; });
+  const gone = log.splice(k, 1)[0]; save(); renderLog(); toast('Removed: ' + gone.label);
+};
+
+// D20 rolls made while this run was going (read-only; nothing is written back)
+function d20Entries() {
+  if (!state.incD20 || !isStarted()) return [];
+  const d = store.get(D20_KEY), end = isPaused() ? R().pauses[R().pauses.length - 1][0] : Date.now();
+  return ((d && d.log) || []).filter(l => l.t >= R().start && l.t <= end).map(l => ({
+    t: l.t, e: elapsedAt(l.t), kind: 'd20', label: 'D20 · ' + l.label, note: [l.math, l.note].filter(Boolean).join(' · ')
+  }));
+}
+function timeline() { return R().log.concat(d20Entries()).sort((a, b) => a.e - b.e || a.t - b.t); }
+
+document.getElementById('copyLog').onclick = () => {
+  const rows = timeline(); if (!rows.length) { toast('Nothing logged yet'); return; }
+  const head = [(state.name || 'Scenario') + ' timeline', isStarted() ? 'Started ' + new Date(R().start).toLocaleString() + ' · run time ' + fmt(elapsed()) : ''].filter(Boolean);
+  copyText(head.concat('', rows.map(l => `${fmt(l.e).padStart(5)}  ${wall(l.t)}  ${l.label}${l.note ? ' — ' + l.note : ''}`)).join('\n'), 'Timeline copied');
+};
+
+function renderDoc() {
+  const rows = timeline(), e = escapeHtml;
+  const started = isStarted() ? new Date(R().start) : null;
+  document.getElementById('doc').innerHTML = `
+    <div class="doc-head">
+      <div><div class="sim-banner">Simulation · Debrief timeline</div><h1>${e(state.name || 'Scenario timeline')}</h1></div>
+      <div style="text-align:right;font-size:11px;color:#555">EMS Sim Lab<br>Scenario Timer</div>
+    </div>
+    <div class="meta">
+      <div><small>Date</small>${started ? e(started.toLocaleDateString()) : '&nbsp;'}</div>
+      <div><small>Start time</small>${started ? e(wall(R().start)) : '&nbsp;'}</div>
+      <div><small>Run time</small>${e(fmt(elapsed()))}</div>
+      <div><small>Time limit</small>${+state.limit ? e(state.limit + ' min') : 'None'}</div>
+    </div>
+    <h2>Timeline</h2>
+    ${rows.length ? `<table><thead><tr><th>Run time</th><th>Clock</th><th>Event</th><th>Note</th></tr></thead><tbody>
+      ${rows.map(l => `<tr class="k-${l.kind || 'action'}"><td class="time">${fmt(l.e)}</td><td class="clock-t">${e(wall(l.t))}</td><td>${e(l.label)}</td><td>${e(l.note)}</td></tr>`).join('')}
+    </tbody></table>` : '<p class="empty">Nothing was logged.</p>'}
+    <h2>Debrief notes</h2>
+    <div class="notes"></div>`;
+}
+document.getElementById('printBtn').onclick = () => { renderDoc(); printDoc(); };
+window.addEventListener('beforeprint', renderDoc);
+
+/* ---------- Setup editors ---------- */
+const limitIn = document.getElementById('limitIn'), soundIn = document.getElementById('soundIn'), incD20 = document.getElementById('incD20');
+document.getElementById('runName').oninput = e => { state.name = e.target.value; save(); };
+limitIn.oninput = () => { state.limit = Math.max(0, parseInt(limitIn.value) || 0); save(); tick(); };
+soundIn.onchange = () => { state.sound = soundIn.checked; save(); if (state.sound) beep(); };
+incD20.onchange = () => { state.incD20 = incD20.checked; save(); };
+
+function renderCpList() {
+  document.getElementById('cpList').innerHTML = state.checkpoints.length ? state.checkpoints.map((c, i) => `
+    <div class="cp-row" data-i="${i}">
+      <input type="number" min="0" max="240" step="0.5" data-f="min" value="${c.min}" aria-label="Minute">
+      <input data-f="text" value="${escapeHtml(c.text)}" placeholder="What should have happened" aria-label="Checkpoint">
+      <button class="btn small ghost" data-del="${i}" aria-label="Remove checkpoint">✕</button>
+    </div>`).join('') : '<span class="hint" style="margin:0">No checkpoints.</span>';
+}
+document.getElementById('cpList').addEventListener('input', e => {
+  const row = e.target.closest('.cp-row'); if (!row) return;
+  const c = state.checkpoints[+row.dataset.i], f = e.target.dataset.f;
+  c[f] = f === 'min' ? Math.max(0, parseFloat(e.target.value) || 0) : e.target.value; save();
+});
+document.getElementById('cpList').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]'); if (!d) return;
+  state.checkpoints.splice(+d.dataset.del, 1); save(); renderCpList();
+});
+document.getElementById('addCp').onclick = () => {
+  const last = state.checkpoints[state.checkpoints.length - 1];
+  state.checkpoints.push({ id: newId(), min: last ? +last.min + 5 : 5, text: '' }); save(); renderCpList();
+  document.querySelector('#cpList .cp-row:last-child input[data-f=text]').focus();
+};
+
+function renderQList() {
+  document.getElementById('qList').innerHTML = state.buttons.map((b, i) => `
+    <div class="q-row" data-i="${i}">
+      <input data-f="name" value="${escapeHtml(b.name)}" aria-label="Button label">
+      <button class="btn small ghost" data-del="${i}" aria-label="Remove button">✕</button>
+    </div>`).join('');
+}
+document.getElementById('qList').addEventListener('input', e => {
+  const row = e.target.closest('.q-row'); if (!row) return;
+  state.buttons[+row.dataset.i].name = e.target.value; save(); renderQuick();
+});
+document.getElementById('qList').addEventListener('click', e => {
+  const d = e.target.closest('[data-del]'); if (!d) return;
+  state.buttons.splice(+d.dataset.del, 1); save(); renderQList(); renderQuick();
+});
+document.getElementById('addQ').onclick = () => {
+  state.buttons.push({ name: 'New action', kind: '' }); save(); renderQList(); renderQuick();
+  document.querySelector('#qList .q-row:last-child input').select();
+};
+document.getElementById('restoreQ').onclick = () => { state.buttons = clone(DEFAULT_BUTTONS); save(); renderQList(); renderQuick(); toast('Default buttons restored'); };
+
+/* ---------- Pull from scenario (one-way: reads the Scenario Builder draft) ---------- */
+document.getElementById('pullBtn').onclick = () => {
+  const sc = store.get(SCEN_KEY);
+  if (!sc) { toast('No scenario found. Open Scenario Builder in this browser first.'); return; }
+  const lines = s => String(s || '').split('\n').map(x => x.trim()).filter(Boolean);
+  const got = [];
+  if (sc.title) { state.name = sc.title; got.push('name'); }
+  const mins = parseInt(String(sc.duration || '').match(/\d+/));
+  if (mins) { state.limit = mins; got.push('time limit'); }
+  // Replace earlier scenario buttons; keep the instructor's own ones.
+  const stages = (sc.stages || []).map(s => (s.name || '').trim()).filter(Boolean).map(name => ({ name, kind: 'stage' }));
+  const crit = lines(sc.critical).map(name => ({ name, kind: 'crit' }));
+  state.buttons = stages.concat(crit, state.buttons.filter(b => !b.kind));
+  if (stages.length) got.push(stages.length + ' stages');
+  if (crit.length) got.push(crit.length + ' critical actions');
+  // "within 5 minutes" in a critical action becomes a checkpoint
+  const cps = lines(sc.critical).map(t => { const m = t.match(/within\s+(\d+(?:\.\d+)?)\s*(?:min|minute)/i); return m ? { id: newId(), min: +m[1], text: t, src: 'scenario' } : null; }).filter(Boolean);
+  state.checkpoints = state.checkpoints.filter(c => c.src !== 'scenario').concat(cps).sort((a, b) => a.min - b.min);
+  if (cps.length) got.push(cps.length + ' checkpoint' + (cps.length > 1 ? 's' : ''));
+  save(); renderAll();
+  toast(got.length ? 'Pulled ' + got.join(', ') : 'The scenario has nothing the timer uses yet');
+};
+
+/* ---------- Big display & keyboard ---------- */
+function setBig(on) { document.body.classList.toggle('big', on); document.getElementById('exitBig').hidden = !on; }
+document.getElementById('bigBtn').onclick = () => setBig(true);
+document.addEventListener('keydown', e => {
+  if (e.target.matches('input, textarea, select')) return;
+  if (e.code === 'Space') { e.preventDefault(); toggleRun(); }
+  else if (/^[1-9]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) tapQuick(+e.key - 1);
+  else if (e.key === 'Escape') setBig(false);
+});
+
+function renderAll() {
+  document.getElementById('runName').value = state.name || '';
+  limitIn.value = state.limit; soundIn.checked = !!state.sound; incD20.checked = !!state.incD20;
+  renderQuick(); renderQList(); renderCpList(); renderLog(); renderGo(); tick();
+}
+renderTopbar('../', 'home');
+renderAll();
+setInterval(tick, 250);
+</script>
+</body>
+</html>

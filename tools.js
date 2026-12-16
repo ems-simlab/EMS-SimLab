@@ -66,10 +66,10 @@ const TOOLS = [
     desc: 'Build a point-based skills check-off sheet with critical-fail criteria, then print copies for evaluators.' },
   { title: 'D20 Skill Roller', icon: '🎲', category: 'sim', status: 'live', href: 'tools/d20-roller.html',
     desc: 'Let the dice decide skill attempts (IV starts, airways, decompression) with conditions and attempt limits, or roll a scene event from an editable table. Every roll is logged for the debrief.' },
+  { title: 'Scenario Timer', icon: '⏱️', category: 'sim', status: 'live', href: 'tools/scenario-timer.html',
+    desc: 'Run clock with one-tap action logging, a time limit and timed checkpoints. Copy or print the timeline for the debrief.' },
   { title: 'Vitals Monitor', icon: '📈', category: 'sim', status: 'soon',
     desc: 'Full-screen mock monitor the instructor can drive live from a phone or laptop.' },
-  { title: 'Scenario Timer', icon: '⏱️', category: 'sim', status: 'soon',
-    desc: 'Run-clock with a timestamped intervention log for debriefing.' },
   { title: 'Debrief Guide', icon: '💬', category: 'ref', status: 'soon',
     desc: 'Structured debrief prompts (plus/delta, advocacy-inquiry) for after each run.' }
 ];
