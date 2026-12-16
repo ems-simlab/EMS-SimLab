@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>StatChart-Sim | EMS Sim Lab</title>
-<meta name="description" content="Free browser tools for EMS instructors to generate and print fictional discharge summaries, medication administration records and DNR/POLST forms for simulation.">
+<meta name="description" content="Free browser tools for EMS instructors to generate and print fictional discharge summaries, medication administration records, facility face sheets and DNR/POLST forms for simulation.">
 <link rel="icon" href="./assets/logo.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="./assets/logo.png">
 <link rel="stylesheet" href="../assets/site.css">
@@ -99,6 +99,15 @@ img{max-width:100%;display:block}
 .tool .practice strong{color:var(--text);font-weight:600}
 .tool .btn{padding:10px 18px;font-size:.95rem}
 
+/* Face sheet thumbnail */
+.fsh{background:#000;color:#fff;margin:-18px -18px 8px;padding:7px 10px;display:flex;justify-content:space-between;align-items:flex-start;font-weight:700;font-size:8px;border-bottom:3px solid #888}
+.fsh small{display:block;font-weight:400;font-size:5px;margin-top:2px;opacity:.85}
+.fbar{background:#000;height:6px;margin:7px 0 3px}
+.fgr{display:grid;grid-template-columns:3fr 2fr 1fr 2fr;border-top:1px solid #777;border-left:1px solid #777}
+.fgr i{border-right:1px solid #777;border-bottom:1px solid #777;height:12px;position:relative}
+.fgr i::after{content:"";position:absolute;left:2px;right:30%;bottom:3px;height:3px;background:var(--s-rule);border-radius:2px}
+.credit{font-size:.9rem;color:var(--muted);margin:-4px 0 14px}
+
 /* ── Facts ── */
 .facts{background:#0a1018;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:72px 0}
 .facts .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:40px}
@@ -143,7 +152,7 @@ img{max-width:100%;display:block}
   <div class="swrap">
     <div>
       <h1>Paperwork for patients who <b>don't exist.</b></h1>
-      <p>Generate the discharge summaries, medication records and end-of-life orders your paramedic students will find on scene. Print them, leave them with the simulator, and see who reads the fine print.</p>
+      <p>Generate the discharge summaries, medication records, face sheets and end-of-life orders your paramedic students will find on scene. Print them, leave them with the simulator, and see who reads the fine print.</p>
       <div class="actions">
         <a class="btn primary" href="#tools">Choose a generator</a>
         <a class="btn" href="../index.html#tools">All EMS Sim Lab tools</a>
@@ -201,7 +210,7 @@ img{max-width:100%;display:block}
 <section id="tools" class="tools-sec">
   <div class="swrap">
     <div class="sec-head">
-      <h2>Three generators, one for each paper trail</h2>
+      <h2>Four generators, one for each paper trail</h2>
       <p>Fill in a patient, preview the document, and print it or save it as a PDF. Every generator opens in your browser with nothing to install.</p>
     </div>
 
@@ -245,6 +254,29 @@ img{max-width:100%;display:block}
         <p>A week of scheduled doses and a PRN log, padded with as many background medications as you want. Choose each target med's diagnosis, set how compliant the patient has been, and add dosing errors that show on your screen but not on the printout.</p>
         <p class="practice"><strong>Students practice:</strong> medication reconciliation and spotting polypharmacy problems.</p>
         <a class="btn primary" href="./MARS/index.html">Open the MARS generator</a>
+      </div>
+    </article>
+
+    <article class="tool">
+      <div class="thumb" aria-hidden="true">
+        <div class="sheet">
+          <div class="fsh"><span>Fontaine Gardens<small>Assisted living</small></span><span>FACE SHEET</span></div>
+          <div class="fbar"></div>
+          <div class="fgr"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="fbar"></div>
+          <div class="fgr"><i></i><i></i><i></i><i></i></div>
+          <div class="fbar"></div>
+          <div class="fgr"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="fbar"></div>
+          <div class="fgr"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+      <div>
+        <h3>Facility face sheets</h3>
+        <p>The one-page summary a nursing home or assisted-living facility sends with a resident: demographics, code status, history, allergies, current medications, contacts and insurance. Phone numbers, email, SSN and billing fill themselves in, and medications come from the same list as the MARS generator.</p>
+        <p class="credit">Face sheet design by Anthony Bradway.</p>
+        <p class="practice"><strong>Students practice:</strong> pulling a history, medication list and code status from a facility handoff in seconds.</p>
+        <a class="btn primary" href="./face-sheet/index.html">Open the face sheet generator</a>
       </div>
     </article>
 

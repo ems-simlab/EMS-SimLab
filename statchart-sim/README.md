@@ -18,6 +18,7 @@ The generator dynamically compiles data into several critical pre-hospital train
 
 * **[Discharge Summaries & After Visit Papers](./discharge-summary/):** Comprehensive hospital discharge paperwork detailing recent stays, specialized clinic follow-ups, and baseline patient histories.
 * **[MARS Sheets (Medication Administration Record)](./MARS/):** Multi-page medication logs detailing scheduled doses, PRN medications, and administration histories—perfect for complex polypharmacy and reconciliation scenarios.
+* **[Facility Face Sheets](./face-sheet/):** The one-page resident summary a nursing home or assisted-living facility sends with a patient: demographics, code status, medical history, allergies, current medications, emergency contacts and insurance. Face sheet design by Anthony Bradway.
 * **[Life-Sustaining Treatment & Legal Forms](./Legal/):** State-specific, highly realistic legal directives including:
   * **DNR** (Do Not Resuscitate) orders
   * **POLST** (Physician Orders for Life-Sustaining Treatment)
@@ -46,4 +47,4 @@ The StatChart-Sim logo is part of this project and may be used with it. If you r
 
 ## 🤝 Acknowledgments
 
-Built by EMS educators for the wider EMS education community. Ideas, bug reports and contributions are welcome through GitHub issues and pull requests.
+Built by EMS educators for the wider EMS education community. The Face Sheet generator is based on a face sheet designed by Anthony Bradway (Moreno Valley College EMS Program). Ideas, bug reports and contributions are welcome through GitHub issues and pull requests.

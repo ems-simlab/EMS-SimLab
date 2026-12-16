@@ -33,7 +33,7 @@
 const CATEGORIES = {
   statchart: {
     label: 'Patient Paperwork', accent: '#f4a259',
-    desc: 'Simulated documents for students to find on scene: discharge summaries, medication records and end-of-life orders.',
+    desc: 'Simulated documents for students to find on scene: discharge summaries, medication records, face sheets and end-of-life orders.',
     feature: { title: 'StatChart-Sim', logo: 'statchart-sim/assets/logo.svg', href: 'statchart-sim/index.html',
                text: 'Paperwork for patients who don\'t exist. Each generator can pull the patient\'s details from your scenario, so every document matches.' }
   },
@@ -56,6 +56,8 @@ const TOOLS = [
     desc: 'Hospital discharge paperwork and clinic follow-up summaries, with a recent stay, baseline history and home-care instructions.' },
   { title: 'Medication Administration Records', icon: '💊', category: 'statchart', status: 'live', href: 'statchart-sim/MARS/index.html',
     desc: 'A week of scheduled doses and a PRN log, with adjustable compliance and on-screen-only dosing errors for reconciliation practice.' },
+  { title: 'Facility Face Sheets', icon: '🗂️', category: 'statchart', status: 'live', href: 'statchart-sim/face-sheet/index.html',
+    desc: 'The one-page resident summary a care facility sends with a patient: demographics, code status, history, medications, contacts and insurance. Design by Anthony Bradway.' },
   { title: 'DNR, POLST & MOLST Orders', icon: '⚖️', category: 'statchart', status: 'live', href: 'statchart-sim/Legal/index.html',
     desc: 'State-specific legal directives and life-sustaining treatment orders for advance-directive scenarios.' },
   { title: 'Scenario Builder', icon: '📋', category: 'instructor', status: 'live', href: 'tools/scenario-builder.html',

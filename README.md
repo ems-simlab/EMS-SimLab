@@ -15,9 +15,10 @@ Every tool is a plain HTML page. There's no server, no database, no build step, 
 ### [StatChart-Sim](./statchart-sim/) — simulated patient paperwork
 * **[Discharge Summaries](./statchart-sim/discharge-summary/)** — hospital discharge and after-visit paperwork with history, instructions and medication lists.
 * **[MARS](./statchart-sim/MARS/)** — multi-day medication administration records with compliance presets and instructor-only error flags.
+* **[Face Sheets](./statchart-sim/face-sheet/)** — one-page facility face sheets (demographics, code status, history, allergies, medications, contacts, insurance) with automatic phone numbers, email, SSN and billing. Face sheet design by Anthony Bradway.
 * **[DNR / POLST / MOLST](./statchart-sim/Legal/)** — state-specific advance directive and life-sustaining treatment forms (currently Wisconsin).
 
-Each generator has a **Pull from scenario** button that fills in the patient's name, date of birth, gender, allergies and medications from the scenario open in the Scenario Builder, so every document matches.
+The Discharge Summary, MARS and Legal generators have a **Pull from scenario** button that fills in the patient's name, date of birth, gender, allergies and medications from the scenario open in the Scenario Builder, so every document matches.
 
 StatChart-Sim is adapted from the original [StatChart-Sim](https://github.com/ems-simlab/StatChart-Sim) project.
 
@@ -44,7 +45,7 @@ tools/                      EMS Sim Lab tools (_template.html = starter for new 
 statchart-sim/
   index.html                StatChart-Sim section home page
   assets/logo.svg|png       StatChart-Sim logo
-  discharge-summary/  MARS/  Legal/
+  discharge-summary/  MARS/  face-sheet/  Legal/
 ```
 
 ## ➕ Adding a tool

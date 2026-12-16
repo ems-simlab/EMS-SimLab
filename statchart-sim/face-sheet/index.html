@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Face Sheet Generator — StatChart-Sim</title>
+<!--
+  FACE SHEET GENERATOR
+  A simulated facility face sheet for EMS education. Fill in the form on the
+  left; the face sheet on the right updates as you type. Print it or save it
+  as a PDF with the "Print / Save PDF" button.
+
+  Fields marked AUTO fill themselves in: the facility and cell phones (from
+  the area code, using the fictional 555-01xx range), the email (from the
+  name and birth year, @example.com), the SSN (always 000-, never issued) and
+  billing & insurance (from the patient's age). Type in an AUTO field to use
+  your own value; its "↺ Auto" button switches it back. Medications are
+  ticked from the same list as the EMS Sim Lab MARS generator (dose, route,
+  frequency and indication filled in); anything not on the list can be typed
+  in "Other medications", e.g. "Finasteride 5 mg PO daily for BPH, last 0800".
+
+  This file is self-contained: open it in any modern browser, no install or
+  internet connection needed (the Barlow font loads when online and falls
+  back to system fonts offline). Your current patient is remembered in this
+  browser; use "Save patient" / "Open patient" to keep patients as files.
+
+  Face sheet design by Anthony Bradway, from the Fontaine Gardens face
+  sheet (Moreno Valley College EMS Program), adapted for StatChart-Sim.
+  Everything it produces is fictional and for simulation only.
+-->
+<link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0e1620; --panel: #16212e; --panel-2: #1c2a3a; --field: #0b121a; --line: #2a3b4f;
+  --text: #e6edf3; --muted: #8ea1b5; --red: #e5383b; --amber: #f4a259; --blue: #4ea8de;
+  --ui: 'Barlow', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Barlow Condensed', 'Barlow', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--text); font: 15px/1.45 var(--ui); display: flex; flex-direction: column; }
+
+/* ---------- App header ---------- */
+.app-head { display: flex; align-items: center; gap: 14px; padding: 10px 20px; background: #0a1018; border-bottom: 3px solid var(--red); flex-wrap: wrap; }
+.app-head .logo { width: 34px; height: 34px; flex-shrink: 0; }
+.app-credit { color: var(--muted); font-size: .76rem; margin-top: 1px; }
+.back-link { color: var(--muted); text-decoration: none; font-weight: 600; font-size: .88rem; padding: 8px 6px; white-space: nowrap; align-self: center; }
+.back-link:hover { color: var(--text); }
+.app-title { font: 700 1.35rem var(--display); text-transform: uppercase; letter-spacing: .03em; line-height: 1.1; }
+.app-sub { color: var(--amber); font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.app-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { font: 600 .88rem var(--ui); padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.btn:hover { border-color: var(--muted); background: var(--panel-2); }
+.btn.primary { background: var(--red); border-color: var(--red); color: #fff; }
+.btn.primary:hover { background: #c9302c; }
+.btn.small { padding: 5px 10px; font-size: .8rem; }
+.btn.ghost { background: transparent; }
+[hidden] { display: none !important; }
+
+/* ---------- Layout ---------- */
+.app-body { flex: 1; display: grid; grid-template-columns: 430px 1fr; min-height: 0; }
+.form-panel { overflow-y: auto; background: var(--panel); border-right: 1px solid var(--line); padding: 6px 20px 40px; color-scheme: dark; }
+.preview-panel { overflow: auto; padding: 24px; }
+@media (max-width: 1100px) { .app-body { grid-template-columns: 1fr; } .form-panel { border-right: 0; border-bottom: 1px solid var(--line); overflow: visible; } .preview-panel { overflow: visible; } body { height: auto; } }
+
+/* ---------- Form ---------- */
+details.sec { border-bottom: 1px solid var(--line); padding: 10px 0; }
+details.sec > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; font: 700 .95rem var(--display); color: var(--amber); text-transform: uppercase; letter-spacing: .08em; padding: 6px 0; }
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary::before { content: '▸'; color: var(--muted); transition: transform .15s; }
+details.sec[open] > summary::before { transform: rotate(90deg); }
+.fgrid { display: grid; gap: 10px; margin: 8px 0 6px; }
+.g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: 1fr 1fr 1fr; } .g4 { grid-template-columns: repeat(4, 1fr); }
+.span2 { grid-column: span 2; } .span3 { grid-column: span 3; }
+label.f { display: block; font-size: .72rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 3px; }
+input, select, textarea { width: 100%; font: .9rem var(--ui); color: var(--text); background: var(--field); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; }
+textarea { resize: vertical; min-height: 54px; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--blue); outline-offset: -1px; border-color: transparent; }
+input[readonly] { color: var(--muted); background: #111b26; }
+.hint { color: var(--muted); font-size: .78rem; margin: 2px 0 0; }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill { display: inline-flex; align-items: center; padding: 5px 11px; border: 1px solid var(--line); border-radius: 99px; background: var(--field); color: var(--muted); font-size: .82rem; font-weight: 600; cursor: pointer; user-select: none; }
+.pill input { display: none; }
+.pill:hover { border-color: var(--muted); color: var(--text); }
+.pill:has(input:checked) { background: var(--text); color: var(--bg); border-color: var(--text); }
+.rep { border: 1px dashed var(--line); border-radius: 8px; padding: 8px 34px 8px 8px; margin-bottom: 8px; position: relative; }
+.rep .x { position: absolute; top: 6px; right: 6px; }
+label.f .auto { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: 1px; }
+.chip { font: 700 .62rem var(--ui); letter-spacing: .06em; padding: 1px 6px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel-2); color: var(--muted); cursor: default; text-transform: uppercase; }
+.chip.on { color: #4cc38a; border-color: rgba(76,195,138,.5); }
+button.chip { cursor: pointer; text-transform: none; letter-spacing: 0; font-size: .7rem; }
+button.chip:hover { color: var(--text); border-color: var(--muted); }
+input.is-auto { border-color: rgba(76,195,138,.35); }
+#medSearch { margin-bottom: 6px; }
+.med-count { font-size: .8rem; color: var(--muted); margin-bottom: 6px; }
+.med-count b { color: var(--text); }
+.med-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; max-height: 210px; overflow-y: auto; background: var(--field); border: 1px solid var(--line); border-radius: 8px; padding: 6px; }
+.med-item { display: flex; align-items: center; gap: 7px; font-size: .84rem; color: var(--muted); padding: 3px 6px; border-radius: 5px; cursor: pointer; user-select: none; }
+.med-item:hover { background: var(--panel-2); color: var(--text); }
+.med-item input { accent-color: var(--red); margin: 0; width: auto; flex: none; }
+.med-item.on { background: rgba(229,56,59,.14); color: var(--text); }
+.med-item.off { opacity: .4; cursor: not-allowed; }
+.med-sel { display: grid; gap: 6px; margin-top: 8px; }
+.med-row { display: grid; grid-template-columns: 1fr 1.25fr auto; gap: 8px; align-items: center; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; }
+.med-row .nm { font-weight: 600; font-size: .86rem; }
+.med-row .nm small { display: block; font-weight: 400; color: var(--muted); font-size: .76rem; }
+.med-row select { padding: 5px 7px; font-size: .82rem; }
+.med-row .one { font-size: .82rem; color: var(--muted); }
+.tag-n { text-transform: none; letter-spacing: 0; font-weight: 400; color: #4cc38a; margin-left: 6px; }
+.sub-h { font-size: .78rem; font-weight: 700; color: var(--text); margin: 10px 0 0; text-transform: uppercase; letter-spacing: .05em; }
+.inline { display: flex; gap: 8px; align-items: flex-end; }
+.inline > div { flex: 1; }
+
+/* ---------- Face sheet (the printed document) ---------- */
+.paper {
+  width: 8.5in; min-height: 11in; margin: 0 auto; background: #fff; color: #111;
+  padding: .38in .42in; font: 10.5px/1.25 Arial, Helvetica, sans-serif;
+  box-shadow: 0 10px 40px rgba(0,0,0,.45);
+}
+.fs-head { display: flex; justify-content: space-between; align-items: flex-start; background: #000; color: #fff; padding: 8px 14px 9px; border-bottom: 4px solid #888; }
+.fs-head .fac { font-size: 21px; font-weight: 700; line-height: 1.1; }
+.fs-head .fac-sub { font-size: 10px; margin-top: 5px; opacity: .92; }
+.fs-head .doc { text-align: right; }
+.fs-head .doc b { font-size: 21px; display: block; line-height: 1.1; }
+.fs-head .doc i { font-size: 9px; display: block; margin-top: 6px; }
+.bar { background: #000; color: #fff; font-weight: 700; font-size: 11.5px; padding: 2px 7px; margin-top: 6px; letter-spacing: .02em; }
+.r { display: flex; border-left: 1px solid #555; border-right: 1px solid #555; border-bottom: 1px solid #555; }
+.r.top { border-top: 1px solid #555; }
+.c { padding: 1px 4px 2px; border-right: 1px solid #555; min-width: 0; min-height: 25px; }
+.c:last-child { border-right: 0; }
+.l { font-size: 7.6px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; color: #111; }
+.v { font-size: 10.5px; margin-top: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.v.small { font-size: 9px; }
+.ck { display: inline-block; width: 10px; height: 10px; border: 1px solid #333; vertical-align: -1px; margin: 0 3px 0 6px; position: relative; }
+.ck:first-child { margin-left: 0; }
+.ck.on::after { content: ''; position: absolute; left: 2.5px; top: -1px; width: 3.5px; height: 7px; border: solid #111; border-width: 0 1.6px 1.6px 0; transform: rotate(45deg); }
+.opts { font-size: 9.5px; margin-top: 2px; white-space: nowrap; }
+table.fs { width: 100%; border-collapse: collapse; }
+table.fs th { background: #e9e9e9; font-size: 7.6px; text-transform: uppercase; text-align: left; padding: 1px 4px; border: 1px solid #555; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+table.fs td { font-size: 10px; padding: 1px 4px; border: 1px solid #555; height: 15.5px; overflow-wrap: anywhere; }
+.fs-foot { display: flex; justify-content: space-between; border-top: 1px solid #555; margin-top: 6px; padding-top: 3px; font-size: 8.5px; }
+.empty-mark { color: #999; }
+
+/* ---------- Print ---------- */
+@media print {
+  @page { size: letter; margin: .3in; }
+  html, body { background: #fff; height: auto; display: block; }
+  .app-head, .form-panel, .toast { display: none !important; }
+  .app-body { display: block; }
+  .preview-panel { padding: 0; overflow: visible; }
+  .paper { width: auto; min-height: 0; padding: 0; box-shadow: none; }
+  .fs-head, .bar { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+.toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--panel-2); border: 1px solid var(--line); color: var(--text); padding: 9px 16px; border-radius: 8px; font-size: .9rem; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header class="app-head">
+  <img class="logo" src="../assets/logo.svg" alt="StatChart-Sim logo">
+  <div>
+    <div class="app-title">Face Sheet Generator</div>
+    <div class="app-sub">StatChart-Sim · Facility face sheet · Simulation</div>
+    <div class="app-credit">Face sheet design by Anthony Bradway</div>
+  </div>
+  <div class="app-actions">
+    <a class="back-link" href="../index.html">← StatChart-Sim</a>
+    <button class="btn" onclick="loadExample()" title="Load the William Thornton example">Load example</button>
+    <button class="btn" onclick="saveFile()" title="Download this patient as a file">💾 Save patient</button>
+    <label class="btn" title="Open a patient file saved earlier">📂 Open patient<input type="file" accept=".json,application/json" hidden onchange="openFile(this)"></label>
+    <button class="btn" onclick="resetForm()">↺ New blank</button>
+    <button class="btn primary" onclick="window.print()">🖨 Print / Save PDF</button>
+  </div>
+</header>
+
+<div class="app-body">
+  <form class="form-panel" id="form" onsubmit="return false" autocomplete="off">
+
+    <details class="sec" open>
+      <summary>Facility &amp; record</summary>
+      <div class="fgrid">
+        <div><label class="f">Choose a facility</label>
+          <div class="inline">
+            <div><select id="facPick" onchange="pickFacility(this.value)"></select></div>
+            <button type="button" class="btn small" id="facSaveBtn" onclick="saveFacility()" title="Add the facility below to this list, in this browser">☆ Save to list</button>
+            <button type="button" class="btn small" id="facDelBtn" onclick="removeFacility()" title="Remove this facility from your list" hidden>✕ Remove</button>
+          </div>
+          <p class="hint">Fills in the name, address and area code, and the patient's address if it's blank or was the last facility's. Pick "Type your own" to enter one by hand, and "Save to list" keeps it for next time.</p>
+        </div>
+        <div><label class="f">Facility name</label><input data-k="facName"></div>
+        <div><label class="f">Facility address</label><input data-k="facAddr"></div>
+        <div class="fgrid g2" style="margin:0">
+          <div><label class="f">Area code</label><input data-k="area" maxlength="3" inputmode="numeric" placeholder="e.g. 951"></div>
+          <div><label class="f">Facility phone</label><input data-k="facPhone" data-auto="roll"></div>
+        </div>
+        <div><label class="f">Program name (page footer)</label><input data-k="program"></div>
+        <p class="hint">The area code is used for the generated phone numbers. Generated numbers use 555-01xx, which is reserved for fiction.</p>
+      </div>
+      <div class="fgrid g3">
+        <div><label class="f">Date</label><input type="date" data-k="date"></div>
+        <div><label class="f">Time</label><input data-k="time" placeholder="e.g. 1430"></div>
+        <div><label class="f">Room / bed</label><input data-k="room"></div>
+        <div class="span2 inline">
+          <div><label class="f">Medical record #</label><input data-k="mrn"></div>
+          <div><label class="f">Account #</label><input data-k="acct"></div>
+        </div>
+        <div style="display:flex;align-items:flex-end"><button type="button" class="btn small" onclick="newIds()" title="Make new fictional record and account numbers">New IDs</button></div>
+      </div>
+    </details>
+
+    <details class="sec" open>
+      <summary>1. Patient demographics</summary>
+      <div class="fgrid g3">
+        <div><label class="f">Last name</label><input data-k="last"></div>
+        <div><label class="f">First name</label><input data-k="first"></div>
+        <div><label class="f">M.I.</label><input data-k="mi" maxlength="2"></div>
+        <div><label class="f">Date of birth</label><input type="date" data-k="dob"></div>
+        <div><label class="f">Age</label><input id="ageOut" readonly></div>
+        <div><label class="f">Sex</label><select data-k="sex"><option value="M">M</option><option value="F">F</option><option value="X">X</option></select></div>
+      </div>
+      <p class="hint" id="ageHint"></p>
+      <div class="fgrid g4">
+        <div class="span3"><label class="f">Address</label><input data-k="addr"></div>
+        <div><label class="f">Apt #</label><input data-k="apt"></div>
+        <div class="span2"><label class="f">City</label><input data-k="city"></div>
+        <div><label class="f">State</label><input data-k="st" maxlength="2"></div>
+        <div><label class="f">Zip</label><input data-k="zip"></div>
+      </div>
+      <div class="fgrid g2">
+        <div><label class="f">Home phone</label><input data-k="homePhone"></div>
+        <div><label class="f">Cell phone</label><input data-k="cell" data-auto="roll"></div>
+        <div class="span2"><label class="f">Email</label><input data-k="email" data-auto></div>
+        <div><label class="f">SSN</label><input data-k="ssn" data-auto="roll"></div>
+        <div><label class="f">Preferred language</label><input data-k="lang"></div>
+        <div><label class="f">Race / ethnicity</label><input data-k="race"></div>
+        <div><label class="f">Religion</label><input data-k="religion"></div>
+        <div><label class="f">Primary care physician</label><input data-k="pcp"></div>
+      </div>
+      <label class="f">Marital status</label>
+      <div class="pills" data-radio="marital">
+        <label class="pill"><input type="radio" name="marital" value="Single">Single</label>
+        <label class="pill"><input type="radio" name="marital" value="Married">Married</label>
+        <label class="pill"><input type="radio" name="marital" value="Divorced">Divorced</label>
+        <label class="pill"><input type="radio" name="marital" value="Widowed">Widowed</label>
+        <label class="pill"><input type="radio" name="marital" value="Separated">Separated</label>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary>2. Admission information</summary>
+      <div class="fgrid g3">
+        <div><label class="f">Admit date</label><input type="date" data-k="admitDate"></div>
+        <div><label class="f">Admit time</label><input data-k="admitTime"></div>
+        <div><label class="f">Admitted from</label><input data-k="admitFrom"></div>
+      </div>
+      <div class="fgrid g2">
+        <div><label class="f">Admitting physician</label><input data-k="admitPhys"></div>
+        <div><label class="f">Attending physician</label><input data-k="attendPhys"></div>
+      </div>
+      <div class="fgrid">
+        <div><label class="f">Primary / admitting diagnosis</label><input data-k="dx1"></div>
+        <div><label class="f">Secondary diagnoses</label><input data-k="dx2"></div>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary>3. Code status &amp; advance directives</summary>
+      <label class="f" style="margin-top:8px">Code status</label>
+      <div class="pills">
+        <label class="pill"><input type="checkbox" data-b="codeFull">Full Code</label>
+        <label class="pill"><input type="checkbox" data-b="codeDnr">DNR</label>
+        <label class="pill"><input type="checkbox" data-b="codeDni">DNI</label>
+        <label class="pill"><input type="checkbox" data-b="codeComfort">Comfort Care</label>
+      </div>
+      <label class="f" style="margin-top:10px">Documents on file</label>
+      <div class="pills">
+        <label class="pill"><input type="checkbox" data-b="docPolst">POLST</label>
+        <label class="pill"><input type="checkbox" data-b="docAd">Advance Directive</label>
+        <label class="pill"><input type="checkbox" data-b="docPoa">POA</label>
+      </div>
+      <div class="fgrid"><div><label class="f">Health care agent / POA (name &amp; phone)</label><input data-k="agent"></div></div>
+    </details>
+
+    <details class="sec">
+      <summary>4. Medical history</summary>
+      <div class="fgrid">
+        <div><label class="f">Past medical history</label><textarea data-k="pmh"></textarea></div>
+        <div><label class="f">Surgical history</label><textarea data-k="psh"></textarea></div>
+      </div>
+      <div class="fgrid g2">
+        <div><label class="f">Height</label><input data-k="height"></div>
+        <div><label class="f">Weight</label><input data-k="weight"></div>
+      </div>
+      <label class="f">Mobility / isolation</label>
+      <div class="pills">
+        <label class="pill"><input type="checkbox" data-b="mobAmb">Ambulatory</label>
+        <label class="pill"><input type="checkbox" data-b="mobAssist">Assist</label>
+        <label class="pill"><input type="checkbox" data-b="mobBed">Bed-bound</label>
+        <label class="pill"><input type="checkbox" data-b="mobIso">Isolation</label>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary>5. Allergies</summary>
+      <label class="f" style="margin-top:8px">Allergy screening</label>
+      <div class="pills">
+        <label class="pill"><input type="checkbox" data-b="nkda">NKDA</label>
+        <label class="pill"><input type="checkbox" data-b="latex">Latex allergy</label>
+        <label class="pill"><input type="checkbox" data-b="food">Food allergy</label>
+      </div>
+      <div id="allergyRows" style="margin-top:10px"></div>
+      <button type="button" class="btn small" onclick="addRow('allergies')">+ Add allergy</button>
+    </details>
+
+    <details class="sec">
+      <summary>6. Current medications</summary>
+      <label class="f" style="margin-top:8px">Medications <span class="hint" style="text-transform:none;letter-spacing:0">(tick to add, up to 10)</span></label>
+      <input type="text" id="medSearch" placeholder="🔍 Search medications…" autocomplete="off">
+      <div class="med-count" id="medCount"></div>
+      <div class="med-grid" id="medGrid"></div>
+      <div class="med-sel" id="medSel"></div>
+
+      <div class="fgrid g2" style="margin-top:12px">
+        <div><label class="f">Background medications</label>
+          <select data-k="medNoise">
+            <option value="none">None, ticked only</option>
+            <option value="few">A few more (+2 to 4)</option>
+            <option value="fill">Fill the sheet (10 lines)</option>
+          </select></div>
+        <div style="display:flex;align-items:flex-end"><button type="button" class="btn small" onclick="shuffleBg()" title="Pick different background medications">↻ Shuffle</button></div>
+      </div>
+      <p class="hint">Extra medications picked at random, with a matching indication, listed after the ones you ticked.</p>
+
+      <div class="fgrid" style="margin-top:12px">
+        <div><label class="f">Other medications <span class="tag-n" id="otherCount"></span></label>
+        <textarea data-k="medsOther" rows="3" wrap="off" spellcheck="false" style="white-space:pre;overflow-x:auto" placeholder="Not in the list? One per line, e.g.&#10;Finasteride 5 mg PO daily for BPH, last 0800"></textarea></div>
+      </div>
+      <p class="hint">Write each as <b>name, dose, route, frequency</b>, then optionally <b>for</b> the indication and <b>last</b> the last dose time. The sheet shows 10 lines; more than about 11 will push it onto a second page.</p>
+    </details>
+
+    <details class="sec">
+      <summary>7. Family / emergency contacts</summary>
+      <p class="sub-h">Contact 1</p>
+      <div class="fgrid g2">
+        <div><label class="f">Name</label><input data-k="c1Name"></div>
+        <div><label class="f">Relationship</label><input data-k="c1Rel"></div>
+        <div><label class="f">Phone</label><input data-k="c1Phone"></div>
+        <div><label class="f">Alternate phone</label><input data-k="c1Alt"></div>
+      </div>
+      <p class="sub-h">Contact 2</p>
+      <div class="fgrid g2">
+        <div><label class="f">Name</label><input data-k="c2Name"></div>
+        <div><label class="f">Relationship</label><input data-k="c2Rel"></div>
+        <div><label class="f">Phone</label><input data-k="c2Phone"></div>
+        <div><label class="f">Alternate phone</label><input data-k="c2Alt"></div>
+      </div>
+    </details>
+
+    <details class="sec">
+      <summary>8. Billing &amp; insurance</summary>
+      <p class="hint" style="margin-top:6px">Filled in automatically from the patient's age: 65 and over gets a Medicare-style plan plus a supplemental plan; under 18 lists contact 1 as subscriber and guarantor. <button type="button" class="btn small" onclick="rollBilling()" style="margin-left:4px">New policy numbers</button></p>
+      <p class="sub-h">Primary insurance</p>
+      <div class="fgrid g2">
+        <div class="span2"><label class="f">Plan</label><input data-k="i1Plan" data-auto></div>
+        <div><label class="f">Policy / member #</label><input data-k="i1Policy" data-auto></div>
+        <div><label class="f">Group #</label><input data-k="i1Group" data-auto></div>
+        <div><label class="f">Subscriber name</label><input data-k="i1Sub" data-auto></div>
+        <div><label class="f">Relation</label><input data-k="i1Rel" data-auto></div>
+      </div>
+      <p class="sub-h">Secondary insurance</p>
+      <div class="fgrid g2">
+        <div class="span2"><label class="f">Plan</label><input data-k="i2Plan" data-auto></div>
+        <div><label class="f">Policy / member #</label><input data-k="i2Policy" data-auto></div>
+        <div><label class="f">Group #</label><input data-k="i2Group" data-auto></div>
+        <div><label class="f">Subscriber name</label><input data-k="i2Sub" data-auto></div>
+        <div><label class="f">Relation</label><input data-k="i2Rel" data-auto></div>
+      </div>
+      <p class="sub-h">Guarantor / responsible party</p>
+      <div class="fgrid g2">
+        <div><label class="f">Name</label><input data-k="gName" data-auto></div>
+        <div><label class="f">Relationship</label><input data-k="gRel" data-auto></div>
+        <div><label class="f">Phone</label><input data-k="gPhone" data-auto></div>
+        <div><label class="f">Employer</label><input data-k="gEmployer" data-auto></div>
+      </div>
+    </details>
+
+    <p class="hint" style="margin-top:16px">Everything this tool produces is fictional and for EMS education and simulation only. It is not a medical record.</p>
+    <p class="hint">Face sheet design by Anthony Bradway (Moreno Valley College EMS Program), adapted for StatChart-Sim.</p>
+  </form>
+
+  <main class="preview-panel"><div class="paper" id="paper"></div></main>
+</div>
+
+<script>
+/* =====================================================================
+   DATA
+   ===================================================================== */
+/* Medication data copied from the EMS Sim Lab MARS generator (statchart-sim/MARS). */
+const ALL_MEDS=["Acetaminophen","Albuterol","Allopurinol","Alprazolam","Amiodarone","Amitriptyline","Amlodipine","Amoxapine","Amoxicillin","Apixaban","Aspirin","Atenolol","Atorvastatin","Azithromycin","Baclofen","Bupropion","Carvedilol","Celecoxib","Cephalexin","Citalopram","Clomipramine","Clonazepam","Clonidine","Clopidogrel","Cyclobenzaprine","Desipramine","Digoxin","Diltiazem","Donepezil","Doxepin","Duloxetine","Enalapril","Escitalopram","Famotidine","Fluoxetine","Furosemide","Gabapentin","Glipizide","Hydralazine","Hydrochlorothiazide","Hydrocodone/APAP","Ibuprofen","Imipramine","Insulin Glargine","Isosorbide Mononitrate","Levetiracetam","Levothyroxine","Lisinopril","Lithium","Lorazepam","Losartan","Meloxicam","Metformin","Methylprednisolone","Metoprolol Succinate","Montelukast","Naproxen","Nitroglycerin SL","Nortriptyline","Omeprazole","Ondansetron","Oxycodone/APAP","Pantoprazole","Paroxetine","Phenytoin","Potassium Chloride","Pravastatin","Prednisone","Protriptyline","Quetiapine","Rivaroxaban","Sertraline","Spironolactone","Tamsulosin","Topiramate","Tramadol","Trazodone","Trimipramine","Valsartan","Venlafaxine","Warfarin"];
+const MED_DB={
+"Amitriptyline":{str:"25 mg",route:"PO",freq:"at bedtime",base:25,unit:"mg"},
+"Amoxapine":{str:"50 mg",route:"PO",freq:"BID",base:50,unit:"mg"},
+"Clomipramine":{str:"25 mg",route:"PO",freq:"once daily",base:25,unit:"mg"},
+"Desipramine":{str:"25 mg",route:"PO",freq:"once daily",base:25,unit:"mg"},
+"Doxepin":{str:"25 mg",route:"PO",freq:"at bedtime",base:25,unit:"mg"},
+"Imipramine":{str:"25 mg",route:"PO",freq:"at bedtime",base:25,unit:"mg"},
+"Nortriptyline":{str:"25 mg",route:"PO",freq:"at bedtime",base:25,unit:"mg"},
+"Protriptyline":{str:"5 mg",route:"PO",freq:"TID",base:5,unit:"mg"},
+"Trimipramine":{str:"25 mg",route:"PO",freq:"at bedtime",base:25,unit:"mg"},
+"Acetaminophen":{str:"500 mg",route:"PO",freq:"q6h PRN pain/fever",base:500,unit:"mg"},
+"Albuterol":{str:"2.5 mg",route:"NEB",freq:"q4–6h PRN wheezing",base:2.5,unit:"mg"},
+"Allopurinol":{str:"300 mg",route:"PO",freq:"once daily",base:300,unit:"mg"},
+"Alprazolam":{str:"0.25 mg",route:"PO",freq:"TID PRN anxiety",base:0.25,unit:"mg"},
+"Amiodarone":{str:"200 mg",route:"PO",freq:"once daily",base:200,unit:"mg"},
+"Amlodipine":{str:"5 mg",route:"PO",freq:"once daily",base:5,unit:"mg"},
+"Amoxicillin":{str:"500 mg",route:"PO",freq:"TID × 10 days",base:500,unit:"mg"},
+"Apixaban":{str:"5 mg",route:"PO",freq:"BID",base:5,unit:"mg"},
+"Aspirin":{str:"81 mg",route:"PO",freq:"once daily",base:81,unit:"mg"},
+"Atenolol":{str:"50 mg",route:"PO",freq:"once daily",base:50,unit:"mg"},
+"Atorvastatin":{str:"40 mg",route:"PO",freq:"every evening",base:40,unit:"mg"},
+"Azithromycin":{str:"250 mg",route:"PO",freq:"once daily × 5 days",base:250,unit:"mg"},
+"Baclofen":{str:"10 mg",route:"PO",freq:"TID",base:10,unit:"mg"},
+"Bupropion":{str:"150 mg",route:"PO",freq:"BID",base:150,unit:"mg"},
+"Carvedilol":{str:"6.25 mg",route:"PO",freq:"BID with meals",base:6.25,unit:"mg"},
+"Celecoxib":{str:"200 mg",route:"PO",freq:"once daily",base:200,unit:"mg"},
+"Cephalexin":{str:"500 mg",route:"PO",freq:"QID × 7 days",base:500,unit:"mg"},
+"Citalopram":{str:"20 mg",route:"PO",freq:"once daily",base:20,unit:"mg"},
+"Clonazepam":{str:"0.5 mg",route:"PO",freq:"BID",base:0.5,unit:"mg"},
+"Clonidine":{str:"0.1 mg",route:"PO",freq:"BID",base:0.1,unit:"mg"},
+"Clopidogrel":{str:"75 mg",route:"PO",freq:"once daily",base:75,unit:"mg"},
+"Cyclobenzaprine":{str:"5 mg",route:"PO",freq:"TID PRN muscle spasm",base:5,unit:"mg"},
+"Digoxin":{str:"0.125 mg",route:"PO",freq:"once daily",base:0.125,unit:"mg"},
+"Diltiazem":{str:"120 mg",route:"PO",freq:"BID",base:120,unit:"mg"},
+"Donepezil":{str:"5 mg",route:"PO",freq:"every bedtime",base:5,unit:"mg"},
+"Duloxetine":{str:"30 mg",route:"PO",freq:"once daily",base:30,unit:"mg"},
+"Enalapril":{str:"5 mg",route:"PO",freq:"BID",base:5,unit:"mg"},
+"Escitalopram":{str:"10 mg",route:"PO",freq:"once daily",base:10,unit:"mg"},
+"Famotidine":{str:"20 mg",route:"PO",freq:"BID",base:20,unit:"mg"},
+"Fluoxetine":{str:"20 mg",route:"PO",freq:"once daily",base:20,unit:"mg"},
+"Furosemide":{str:"40 mg",route:"PO",freq:"once daily",base:40,unit:"mg"},
+"Gabapentin":{str:"300 mg",route:"PO",freq:"TID",base:300,unit:"mg"},
+"Glipizide":{str:"5 mg",route:"PO",freq:"once daily before breakfast",base:5,unit:"mg"},
+"Hydralazine":{str:"25 mg",route:"PO",freq:"TID",base:25,unit:"mg"},
+"Hydrochlorothiazide":{str:"25 mg",route:"PO",freq:"once daily",base:25,unit:"mg"},
+"Hydrocodone/APAP":{str:"5/325 mg",route:"PO",freq:"q6h PRN pain",base:5,unit:"mg"},
+"Ibuprofen":{str:"400 mg",route:"PO",freq:"q6h PRN with food",base:400,unit:"mg"},
+"Insulin Glargine":{str:"10 units",route:"SQ",freq:"every bedtime",base:10,unit:"units"},
+"Isosorbide Mononitrate":{str:"30 mg",route:"PO",freq:"once daily (morning)",base:30,unit:"mg"},
+"Levetiracetam":{str:"500 mg",route:"PO",freq:"BID",base:500,unit:"mg"},
+"Levothyroxine":{str:"50 mcg",route:"PO",freq:"daily, empty stomach",base:50,unit:"mcg"},
+"Lisinopril":{str:"10 mg",route:"PO",freq:"once daily",base:10,unit:"mg"},
+"Lithium":{str:"300 mg",route:"PO",freq:"TID",base:300,unit:"mg"},
+"Lorazepam":{str:"0.5 mg",route:"PO",freq:"BID PRN anxiety",base:0.5,unit:"mg"},
+"Losartan":{str:"50 mg",route:"PO",freq:"once daily",base:50,unit:"mg"},
+"Meloxicam":{str:"15 mg",route:"PO",freq:"once daily with food",base:15,unit:"mg"},
+"Metformin":{str:"500 mg",route:"PO",freq:"BID with meals",base:500,unit:"mg"},
+"Methylprednisolone":{str:"4 mg",route:"PO",freq:"once daily",base:4,unit:"mg"},
+"Metoprolol Succinate":{str:"25 mg",route:"PO",freq:"once daily",base:25,unit:"mg"},
+"Montelukast":{str:"10 mg",route:"PO",freq:"every bedtime",base:10,unit:"mg"},
+"Naproxen":{str:"250 mg",route:"PO",freq:"BID with food",base:250,unit:"mg"},
+"Nitroglycerin SL":{str:"0.4 mg",route:"SL",freq:"PRN chest pain (q5min × 3)",base:0.4,unit:"mg"},
+"Omeprazole":{str:"20 mg",route:"PO",freq:"once daily before meal",base:20,unit:"mg"},
+"Ondansetron":{str:"4 mg",route:"PO",freq:"q8h PRN nausea",base:4,unit:"mg"},
+"Oxycodone/APAP":{str:"5/325 mg",route:"PO",freq:"q6h PRN pain",base:5,unit:"mg"},
+"Pantoprazole":{str:"40 mg",route:"PO",freq:"daily before breakfast",base:40,unit:"mg"},
+"Paroxetine":{str:"20 mg",route:"PO",freq:"once daily",base:20,unit:"mg"},
+"Phenytoin":{str:"100 mg",route:"PO",freq:"TID",base:100,unit:"mg"},
+"Potassium Chloride":{str:"20 mEq",route:"PO",freq:"BID",base:20,unit:"mEq"},
+"Pravastatin":{str:"40 mg",route:"PO",freq:"every evening",base:40,unit:"mg"},
+"Prednisone":{str:"10 mg",route:"PO",freq:"once daily",base:10,unit:"mg"},
+"Quetiapine":{str:"25 mg",route:"PO",freq:"every bedtime PRN",base:25,unit:"mg"},
+"Rivaroxaban":{str:"20 mg",route:"PO",freq:"daily with evening meal",base:20,unit:"mg"},
+"Sertraline":{str:"50 mg",route:"PO",freq:"once daily",base:50,unit:"mg"},
+"Spironolactone":{str:"25 mg",route:"PO",freq:"once daily",base:25,unit:"mg"},
+"Tamsulosin":{str:"0.4 mg",route:"PO",freq:"every bedtime",base:0.4,unit:"mg"},
+"Topiramate":{str:"25 mg",route:"PO",freq:"BID",base:25,unit:"mg"},
+"Tramadol":{str:"50 mg",route:"PO",freq:"q6h PRN pain",base:50,unit:"mg"},
+"Trazodone":{str:"50 mg",route:"PO",freq:"every bedtime PRN",base:50,unit:"mg"},
+"Valsartan":{str:"80 mg",route:"PO",freq:"once daily",base:80,unit:"mg"},
+"Venlafaxine":{str:"75 mg",route:"PO",freq:"once daily",base:75,unit:"mg"},
+"Warfarin":{str:"5 mg",route:"PO",freq:"once daily (INR monitoring)",base:5,unit:"mg"}
+};
+const MED_DIAGNOSES={
+"Amitriptyline":["Major Depressive Disorder","Neuropathic Pain","Migraine Prophylaxis"],
+"Amoxapine":["Major Depressive Disorder"],
+"Clomipramine":["Obsessive-Compulsive Disorder"],
+"Desipramine":["Major Depressive Disorder"],
+"Doxepin":["Depression with Anxiety","Insomnia"],
+"Imipramine":["Major Depressive Disorder"],
+"Nortriptyline":["Major Depressive Disorder","Neuropathic Pain"],
+"Protriptyline":["Major Depressive Disorder"],
+"Trimipramine":["Major Depressive Disorder"],
+"Acetaminophen":["Pain Management"],
+"Albuterol":["Asthma","COPD"],
+"Allopurinol":["Gout","Hyperuricemia"],
+"Alprazolam":["Anxiety Disorder","Panic Disorder"],
+"Amiodarone":["Atrial Fibrillation","Ventricular Arrhythmia"],
+"Amlodipine":["Hypertension","Coronary Artery Disease"],
+"Amoxicillin":["Bacterial Infection"],
+"Apixaban":["Atrial Fibrillation","DVT/PE Anticoagulation"],
+"Aspirin":["Coronary Artery Disease","Cardiovascular Risk Reduction"],
+"Atenolol":["Hypertension","Angina"],
+"Atorvastatin":["Hyperlipidemia","Cardiovascular Disease"],
+"Azithromycin":["Bacterial Infection","Community-Acquired Pneumonia"],
+"Baclofen":["Muscle Spasm","Spasticity"],
+"Bupropion":["Major Depressive Disorder","Smoking Cessation"],
+"Carvedilol":["Heart Failure","Hypertension"],
+"Celecoxib":["Osteoarthritis","Rheumatoid Arthritis"],
+"Cephalexin":["Bacterial Infection","Skin & Soft Tissue Infection"],
+"Citalopram":["Major Depressive Disorder","Anxiety"],
+"Clonazepam":["Seizure Disorder","Anxiety Disorder"],
+"Clonidine":["Hypertension"],
+"Clopidogrel":["Coronary Artery Disease","Stroke Prevention"],
+"Cyclobenzaprine":["Muscle Spasm"],
+"Digoxin":["Heart Failure","Atrial Fibrillation"],
+"Diltiazem":["Atrial Fibrillation","Hypertension","Angina"],
+"Donepezil":["Alzheimer's Dementia"],
+"Duloxetine":["Major Depressive Disorder","Neuropathic Pain"],
+"Enalapril":["Hypertension","Heart Failure"],
+"Escitalopram":["Major Depressive Disorder","Generalized Anxiety Disorder"],
+"Famotidine":["GERD","Peptic Ulcer Disease"],
+"Fluoxetine":["Major Depressive Disorder","Anxiety Disorder"],
+"Furosemide":["Heart Failure","Edema","Hypertension"],
+"Gabapentin":["Neuropathic Pain","Seizure Disorder"],
+"Glipizide":["Type 2 Diabetes Mellitus"],
+"Hydralazine":["Hypertension","Heart Failure"],
+"Hydrochlorothiazide":["Hypertension","Edema"],
+"Hydrocodone/APAP":["Pain Management"],
+"Ibuprofen":["Pain Management","Inflammation"],
+"Insulin Glargine":["Diabetes Mellitus"],
+"Isosorbide Mononitrate":["Angina","Coronary Artery Disease"],
+"Levetiracetam":["Seizure Disorder","Epilepsy"],
+"Levothyroxine":["Hypothyroidism"],
+"Lisinopril":["Hypertension","Heart Failure","Chronic Kidney Disease"],
+"Lithium":["Bipolar Disorder"],
+"Lorazepam":["Anxiety Disorder","Seizure Disorder"],
+"Losartan":["Hypertension","Heart Failure","Chronic Kidney Disease"],
+"Meloxicam":["Osteoarthritis","Rheumatoid Arthritis"],
+"Metformin":["Type 2 Diabetes Mellitus"],
+"Methylprednisolone":["Inflammatory Condition","Autoimmune Disease"],
+"Metoprolol Succinate":["Hypertension","Heart Failure","Atrial Fibrillation"],
+"Montelukast":["Asthma","Allergic Rhinitis"],
+"Naproxen":["Pain Management","Osteoarthritis"],
+"Nitroglycerin SL":["Angina","Coronary Artery Disease"],
+"Omeprazole":["GERD","Peptic Ulcer Disease"],
+"Ondansetron":["Nausea & Vomiting"],
+"Oxycodone/APAP":["Pain Management"],
+"Pantoprazole":["GERD","Peptic Ulcer Disease"],
+"Paroxetine":["Major Depressive Disorder","Anxiety Disorder"],
+"Phenytoin":["Seizure Disorder","Epilepsy"],
+"Potassium Chloride":["Hypokalemia","Heart Failure"],
+"Pravastatin":["Hyperlipidemia","Cardiovascular Disease"],
+"Prednisone":["Inflammatory Condition","Asthma/COPD","Autoimmune Disease"],
+"Quetiapine":["Bipolar Disorder","Major Depressive Disorder","Schizophrenia"],
+"Rivaroxaban":["Atrial Fibrillation","DVT/PE Anticoagulation"],
+"Sertraline":["Major Depressive Disorder","Anxiety Disorder"],
+"Spironolactone":["Heart Failure","Hypertension"],
+"Tamsulosin":["Benign Prostatic Hyperplasia (BPH)"],
+"Topiramate":["Seizure Disorder","Migraine Prophylaxis"],
+"Tramadol":["Pain Management"],
+"Trazodone":["Major Depressive Disorder","Insomnia"],
+"Valsartan":["Hypertension","Heart Failure"],
+"Venlafaxine":["Major Depressive Disorder","Anxiety Disorder"],
+"Warfarin":["Atrial Fibrillation","DVT/PE","Anticoagulation Therapy"]
+};
+const MED_DX_DOSE={
+"Amitriptyline":{"Neuropathic Pain":{str:"10 mg",base:10},"Migraine Prophylaxis":{str:"10 mg",base:10}},
+"Doxepin":{"Insomnia":{str:"6 mg",base:6}},
+"Nortriptyline":{"Neuropathic Pain":{str:"10 mg",base:10}},
+"Trazodone":{"Major Depressive Disorder":{str:"150 mg",base:150,freq:"at bedtime"}},
+"Quetiapine":{"Bipolar Disorder":{str:"300 mg",base:300,freq:"at bedtime"},
+              "Major Depressive Disorder":{str:"150 mg",base:150,freq:"at bedtime"},
+              "Schizophrenia":{str:"200 mg",base:200,freq:"BID"}}
+};
+
+const STORE_KEY = 'emssim.faceSheet.draft';
+
+/* =====================================================================
+   FACILITY LIST
+   The "Choose a facility" drop-down. All fictional. To add one, copy a
+   line and change it: name, type (shown in the list only), address as it
+   prints in the header, and area code for the generated phone numbers.
+   Facilities saved with "Save to list" are kept in the browser instead.
+   ===================================================================== */
+const FACILITIES = [
+  { name: 'Fontaine Gardens',                  type: 'Assisted living',        addr: '20629 11th St.  Riverside, CA 92518',          area: '951' },
+  { name: 'Cedar Hollow Skilled Nursing',      type: 'Skilled nursing',        addr: '4410 Larkspur Ave.  Moreno Valley, CA 92553',  area: '951' },
+  { name: 'Mesa Vista Memory Care',            type: 'Memory care',            addr: '1187 Juniper Ridge Rd.  Hemet, CA 92543',      area: '951' },
+  { name: 'Sunridge Senior Living',            type: 'Independent living',     addr: '2350 Palomar Way  Temecula, CA 92592',         area: '951' },
+  { name: 'Lakeshore Transitional Care',       type: 'Post-acute rehab',       addr: '318 Marina Bluff Dr.  Lake Elsinore, CA 92530', area: '951' },
+  { name: 'Arroyo Pines Rehabilitation Center', type: 'Rehab hospital',        addr: '905 Canyon Crest Blvd.  Redlands, CA 92373',   area: '909' },
+  { name: 'Hillcrest Adult Residential',       type: 'Group home',             addr: '1622 Orchard View Dr.  Corona, CA 92882',      area: '951' },
+  { name: 'Desert Willow Care Home',           type: 'Board and care (6 beds)', addr: '73-410 Sandpiper Ln.  Palm Desert, CA 92260', area: '760' }
+];
+const FAC_KEY = 'emssim.faceSheet.facilities';
+function myFacilities() { try { return JSON.parse(localStorage.getItem(FAC_KEY)) || []; } catch (e) { return []; } }
+function setMyFacilities(list) { try { localStorage.setItem(FAC_KEY, JSON.stringify(list)); } catch (e) {} }
+const facKey = n => (n || '').trim().toLowerCase();
+
+function buildFacPick() {
+  const mine = myFacilities(), cur = facKey(state.facName);
+  const opt = (f, g) => `<option value="${g}:${esc(f.name)}"${facKey(f.name) === cur ? ' selected' : ''}>${esc(f.name)}${f.type ? ' (' + esc(f.type) + ')' : ''}</option>`;
+  const known = cur && [...FACILITIES, ...mine].some(f => facKey(f.name) === cur);
+  document.getElementById('facPick').innerHTML =
+    `<option value="">${known ? '' : (cur ? 'Type your own (current: ' + esc(state.facName) + ')' : 'Type your own')}</option>` +
+    `<optgroup label="Built-in">${FACILITIES.map(f => opt(f, 'b')).join('')}</optgroup>` +
+    (mine.length ? `<optgroup label="Your facilities">${mine.map(f => opt(f, 'm')).join('')}</optgroup>` : '');
+  const isMine = mine.some(f => facKey(f.name) === cur);
+  document.getElementById('facDelBtn').hidden = !isMine;
+  document.getElementById('facSaveBtn').hidden = !cur || known;
+}
+function pickFacility(v) {
+  if (!v) { buildFacPick(); return; }   // "Type your own": keep what's there
+  const name = v.slice(2), list = v[0] === 'm' ? myFacilities() : FACILITIES;
+  const f = list.find(x => x.name === name); if (!f) return;
+  // Residents live at the facility: fill the patient's address too, if it's
+  // blank or still the previous facility's address.
+  const split = a => { const m = (a || '').match(/^(.*?)\s{2,}(.+?),\s*([A-Z]{2})\s+(\d{5})/); return m && { addr: m[1].trim(), city: m[2].trim(), st: m[3], zip: m[4] }; };
+  const old = split(state.facAddr), nu = split(f.addr);
+  if (nu && (!state.addr.trim() || (old && state.addr.trim() === old.addr))) Object.assign(state, nu);
+  state.facName = f.name; state.facAddr = f.addr; state.area = f.area || '';
+  delete state.manual.facPhone; state.seed.fac = '01' + rnd(2);
+  while (state.seed.fac === state.seed.cell) state.seed.fac = '01' + rnd(2);
+  save(); fillForm(); render(); toast(f.name + ' filled in');
+}
+function saveFacility() {
+  if (!state.facName.trim()) { toast('Type a facility name first'); return; }
+  const mine = myFacilities().filter(f => facKey(f.name) !== facKey(state.facName));
+  mine.push({ name: state.facName.trim(), type: '', addr: state.facAddr, area: state.area });
+  setMyFacilities(mine); buildFacPick(); toast(state.facName.trim() + ' saved to your list');
+}
+function removeFacility() {
+  setMyFacilities(myFacilities().filter(f => facKey(f.name) !== facKey(state.facName)));
+  buildFacPick(); toast('Removed from your list (this sheet keeps the details)');
+}
+
+const BLANK = {
+  facName: '', facAddr: '', area: '', facPhone: '', program: '',
+  date: '', time: '', mrn: '', acct: '', room: '',
+  last: '', first: '', mi: '', dob: '', sex: 'M',
+  addr: '', apt: '', city: '', st: '', zip: '',
+  homePhone: '', cell: '', email: '', ssn: '', lang: '', marital: '', race: '', religion: '', pcp: '',
+  admitDate: '', admitTime: '', admitFrom: '', admitPhys: '', attendPhys: '', dx1: '', dx2: '',
+  codeFull: false, codeDnr: false, codeDni: false, codeComfort: false,
+  docPolst: false, docAd: false, docPoa: false, agent: '',
+  pmh: '', psh: '', height: '', weight: '',
+  mobAmb: false, mobAssist: false, mobBed: false, mobIso: false,
+  nkda: false, latex: false, food: false,
+  allergies: [{ allergen: '', reaction: '', severity: '' }],
+  medSel: [], medDx: {}, medNoise: 'none', medBg: [], medsOther: '',
+  c1Name: '', c1Rel: '', c1Phone: '', c1Alt: '', c2Name: '', c2Rel: '', c2Phone: '', c2Alt: '',
+  i1Plan: '', i1Policy: '', i1Group: '', i1Sub: '', i1Rel: '',
+  i2Plan: '', i2Policy: '', i2Group: '', i2Sub: '', i2Rel: '',
+  gName: '', gRel: '', gPhone: '', gEmployer: '',
+  manual: {},   // fields typed over by hand (not automatic)
+  seed: null    // random digits behind the generated numbers
+};
+
+// The original Fontaine Gardens example (William Thornton)
+const EXAMPLE = {
+  facName: 'Fontaine Gardens', facAddr: '20629 11th St.  Riverside, CA 92518', area: '951',
+  program: 'Moreno Valley College EMS Program',
+  date: '', time: '', mrn: 'SIM-30031', acct: 'ACCT-FAKE-8310', room: 'G-104',
+  last: 'Thornton', first: 'William', mi: 'H', dob: '1947-10-30', sex: 'M',
+  addr: '20629 11th St.', apt: 'G-104', city: 'Riverside', st: 'CA', zip: '92518',
+  homePhone: 'None',
+  lang: 'English', marital: 'Married', race: 'White', religion: 'Methodist', pcp: 'Rebecca Lindqvist, MD',
+  admitDate: '2024-05-01', admitTime: '1000', admitFrom: 'Home',
+  admitPhys: 'Rebecca Lindqvist, MD', attendPhys: 'Rebecca Lindqvist, MD',
+  dx1: 'Assisted living: independent with medication management',
+  dx2: 'Atrial fibrillation on blood thinner; prior TIA',
+  codeFull: true, codeDnr: false, codeDni: false, codeComfort: false,
+  docPolst: false, docAd: true, docPoa: false, agent: 'Nancy Thornton (wife) (951) 555-0153',
+  pmh: 'Paroxysmal atrial fibrillation; TIA 2022; hypertension; hyperlipidemia; BPH; hearing loss (wears hearing aids); skin cancers (basal cell)',
+  psh: 'Mohs surgery nose 2023; bilateral cataracts 2019; L inguinal hernia repair 2001',
+  height: '5\'11"', weight: '181 lb',
+  mobAmb: true, mobAssist: false, mobBed: false, mobIso: false,
+  nkda: false, latex: false, food: false,
+  allergies: [{ allergen: 'Sulfa drugs', reaction: 'Rash', severity: 'Mild' }],
+  medSel: ['Apixaban', 'Atorvastatin', 'Tamsulosin'],
+  medDx: { Apixaban: 'Atrial Fibrillation', Atorvastatin: 'Hyperlipidemia', Tamsulosin: 'Benign Prostatic Hyperplasia (BPH)' },
+  medNoise: 'none', medBg: [],
+  medsOther: 'Diltiazem ER 180 mg PO daily for AFib rate control, last 0800\nFinasteride 5 mg PO daily for BPH, last 0800',
+  c1Name: 'Nancy Thornton', c1Rel: 'Wife', c1Phone: '(951) 555-0153', c1Alt: '(760) 555-0154',
+  c2Name: 'Greg Thornton',  c2Rel: 'Son',  c2Phone: '(909) 555-0155', c2Alt: '(714) 555-0156',
+  manual: {},
+  seed: { fac: '0142', cell: '0148', ssn: '31-2749', pol: 7101, grp: 20 }
+};
+
+const clone = o => JSON.parse(JSON.stringify(o));
+let state;
+try { state = JSON.parse(localStorage.getItem(STORE_KEY)); } catch (e) { state = null; }
+state = normalize(state || clone(EXAMPLE));
+function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {} }
+
+/* =====================================================================
+   HELPERS
+   ===================================================================== */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const mdy = iso => { if (!iso) return ''; const [y, m, d] = iso.split('-'); return `${m}/${d}/${y}`; };
+function ageOn(dob, onIso) {
+  if (!dob) return '';
+  const t = onIso ? new Date(onIso + 'T12:00') : new Date(), b = new Date(dob + 'T12:00');
+  let a = t.getFullYear() - b.getFullYear();
+  const m = t.getMonth() - b.getMonth();
+  if (m < 0 || (m === 0 && t.getDate() < b.getDate())) a--;
+  return a >= 0 ? String(a) : '';
+}
+const rnd = n => Array.from({ length: n }, () => Math.floor(Math.random() * 10)).join('');
+function toast(msg) {
+  let t = document.querySelector('.toast');
+  if (!t) { t = document.createElement('div'); t.className = 'toast'; document.body.appendChild(t); }
+  t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* =====================================================================
+   FORM <-> STATE
+   ===================================================================== */
+const form = document.getElementById('form');
+
+form.addEventListener('input', onEdit);
+form.addEventListener('change', onEdit);
+function onEdit(e) {
+  const el = e.target;
+  if (el.dataset.k) {
+    state[el.dataset.k] = el.value;
+    if (AUTO[el.dataset.k] && e.type === 'input') state.manual[el.dataset.k] = true;
+  }
+  else if (el.dataset.b) state[el.dataset.b] = el.checked;
+  else if (el.name === 'marital') state.marital = el.value;
+  else if (el.dataset.list) state[el.dataset.list][+el.dataset.i][el.dataset.f] = el.value;
+  else return;
+  applyAuto(el); save(); render();
+  if (el.dataset.k === 'facName' && e.type === 'change') buildFacPick();
+}
+
+function fillForm() {
+  form.querySelectorAll('[data-k]').forEach(el => el.value = state[el.dataset.k] || (el.tagName === 'SELECT' ? el.options[0].value : ''));
+  form.querySelectorAll('[data-b]').forEach(el => el.checked = !!state[el.dataset.b]);
+  form.querySelectorAll('input[name=marital]').forEach(el => el.checked = el.value === state.marital);
+  renderRows();
+  applyAuto();
+  buildFacPick();
+}
+
+const ROWS = {
+  allergies: { el: 'allergyRows', blank: { allergen: '', reaction: '', severity: '' },
+    fields: [['allergen', 'Allergen', 'span2'], ['reaction', 'Reaction', ''], ['severity', 'Severity', '', ['', 'Mild', 'Moderate', 'Severe']]] }
+};
+function renderRows() {
+  for (const [list, def] of Object.entries(ROWS)) {
+    document.getElementById(def.el).innerHTML = state[list].map((row, i) => `
+      <div class="rep">
+        <button type="button" class="btn small ghost x" onclick="removeRow('${list}', ${i})" aria-label="Remove">✕</button>
+        <div class="fgrid g3" style="margin:0">
+          ${def.fields.map(([f, label, cls, opts]) => `<div class="${cls}"><label class="f">${label}</label>${opts
+            ? `<select data-list="${list}" data-i="${i}" data-f="${f}">${opts.map(o => `<option ${o === row[f] ? 'selected' : ''}>${o}</option>`).join('')}</select>`
+            : `<input data-list="${list}" data-i="${i}" data-f="${f}" value="${esc(row[f])}">`}</div>`).join('')}
+        </div>
+      </div>`).join('');
+  }
+}
+function addRow(list) { state[list].push(clone(ROWS[list].blank)); save(); renderRows(); render(); }
+function removeRow(list, i) { state[list].splice(i, 1); if (!state[list].length) state[list].push(clone(ROWS[list].blank)); save(); renderRows(); render(); }
+
+/* =====================================================================
+   BUTTONS
+   ===================================================================== */
+function loadExample() { state = normalize(clone(EXAMPLE)); save(); fillForm(); render(); toast('Example loaded'); }
+function resetForm() {
+  if (!confirm('Start a new blank face sheet? The current patient will be cleared (save it first if you want to keep it).')) return;
+  const keep = { facName: state.facName, facAddr: state.facAddr, area: state.area, facPhone: state.facPhone, program: state.program,
+                 manual: state.manual.facPhone ? { facPhone: true } : {}, seed: newSeed() };
+  keep.seed.fac = state.seed.fac;
+  while (keep.seed.cell === keep.seed.fac) keep.seed.cell = '01' + rnd(2);
+  state = normalize(Object.assign(clone(BLANK), keep)); save(); fillForm(); render(); toast('New blank face sheet (facility details kept)');
+}
+function newIds() {
+  state.mrn = 'SIM-' + rnd(5); state.acct = 'ACCT-FAKE-' + rnd(4);
+  save(); fillForm(); render();
+}
+function rollBilling() {
+  state.seed.pol = 7000 + Math.floor(Math.random() * 2900); state.seed.grp = 10 + Math.floor(Math.random() * 980);
+  ['i1Policy', 'i1Group', 'i2Policy', 'i2Group'].forEach(k => delete state.manual[k]);
+  save(); fillForm(); render(); toast('New policy and group numbers');
+}
+function saveFile() {
+  const name = ['face-sheet', state.last, state.first].filter(Boolean).join('-').toLowerCase().replace(/[^a-z0-9-]+/g, '') || 'face-sheet';
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+  a.download = name + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('Patient saved as ' + name + '.json');
+}
+function openFile(input) {
+  const f = input.files && input.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try { state = normalize(JSON.parse(r.result)); save(); fillForm(); render(); toast('Patient opened'); }
+    catch (e) { toast('That file is not a saved face sheet'); }
+  };
+  r.readAsText(f); input.value = '';
+}
+
+/* =====================================================================
+   AUTOMATIC FIELDS
+   Each entry works out a field from the rest of the sheet. A field stays
+   automatic until it's typed over; the ↺ button makes it automatic again.
+   ===================================================================== */
+const two = n => String(n).padStart(2, '0');
+function newSeed() {
+  const fac = '01' + rnd(2); let cell; do cell = '01' + rnd(2); while (cell === fac);
+  return { fac, cell, ssn: rnd(2) + '-' + rnd(4),
+           pol: 7000 + Math.floor(Math.random() * 2900), grp: 10 + Math.floor(Math.random() * 980) };
+}
+const phone = four => /^\d{3}$/.test(state.area || '') ? `(${state.area}) 555-${four}` : `555-${four}`;
+const fullName = () => [state.first, state.last].filter(Boolean).join(' ');
+function ageNum() { const a = parseInt(ageOn(state.dob, state.date), 10); return isNaN(a) ? null : a; }
+const senior = () => { const a = ageNum(); return a !== null && a >= 65; };
+const minor  = () => { const a = ageNum(); return a !== null && a < 18; };
+const pad3 = n => String(n).padStart(3, '0');
+// Billing stays empty until there's a patient (a name or a date of birth)
+const BILLING = ['i1Plan', 'i1Policy', 'i1Group', 'i1Sub', 'i1Rel', 'i2Plan', 'i2Policy', 'i2Group', 'i2Sub', 'i2Rel', 'gName', 'gRel', 'gPhone', 'gEmployer'];
+const hasPt = () => !!(fullName() || state.dob);
+
+const AUTO = {
+  facPhone: { make: () => phone(state.seed.fac), roll: () => state.seed.fac = '01' + rnd(2) },
+  cell:     { make: () => phone(state.seed.cell), roll: () => { do state.seed.cell = '01' + rnd(2); while (state.seed.cell === state.seed.fac); } },
+  ssn:      { make: () => '000-' + state.seed.ssn, roll: () => state.seed.ssn = rnd(2) + '-' + rnd(4) },
+  email:    { make: () => {
+      const n = (state.first + state.last).toLowerCase().replace(/[^a-z]/g, '');
+      return n ? n + (state.dob ? state.dob.slice(2, 4) : '') + '@example.com' : '';
+    } },
+  i1Plan:   { make: () => senior() ? 'Pretend Senior Medicare Plan' : 'Placeholder Health PPO' },
+  i1Policy: { make: () => `FAKE-${state.seed.pol}-0000` },
+  i1Group:  { make: () => 'SIM-' + pad3(state.seed.grp) },
+  i1Sub:    { make: () => minor() ? (state.c1Name || 'Parent / guardian') : 'Self' },
+  i1Rel:    { make: () => minor() ? 'Child' : 'Self' },
+  i2Plan:   { make: () => senior() ? 'Placeholder Supplemental Plan' : '' },
+  i2Policy: { make: () => senior() ? `FAKE-${state.seed.pol + 1}-0000` : '' },
+  i2Group:  { make: () => senior() ? 'SIM-' + pad3(state.seed.grp + 1) : '' },
+  i2Sub:    { make: () => senior() ? (minor() ? state.c1Name : 'Self') : '' },
+  i2Rel:    { make: () => senior() ? 'Self' : '' },
+  gName:    { make: () => minor() ? state.c1Name : fullName() },
+  gRel:     { make: () => minor() ? (state.c1Rel || 'Parent') : (fullName() ? 'Self' : '') },
+  gPhone:   { make: () => minor() ? state.c1Phone : state.cell },
+  gEmployer:{ make: () => senior() ? 'Retired' : '' }
+};
+
+// Recalculate automatic fields and refresh their boxes (except the one being typed in)
+function applyAuto(typingIn) {
+  for (const [k, def] of Object.entries(AUTO)) if (!state.manual[k]) state[k] = (BILLING.includes(k) && !hasPt()) ? '' : def.make();
+  form.querySelectorAll('[data-auto]').forEach(el => {
+    const k = el.dataset.k, auto = !state.manual[k];
+    if (el !== typingIn) el.value = state[k] || '';
+    el.classList.toggle('is-auto', auto);
+    const label = el.closest('div').querySelector('label.f');
+    let slot = label.querySelector('.auto');
+    if (!slot) { slot = document.createElement('span'); slot.className = 'auto'; label.appendChild(slot); }
+    const wantsRoll = el.dataset.auto === 'roll';
+    const html = auto
+      ? `<span class="chip on" title="Filled in automatically. Type in the box to use your own.">Auto</span>` +
+        (wantsRoll ? `<button type="button" class="chip" data-roll="${k}" title="Make a new one">↻ New</button>` : '')
+      : `<button type="button" class="chip" data-reauto="${k}" title="Go back to the automatic value">↺ Auto</button>`;
+    if (slot.innerHTML !== html) slot.innerHTML = html;
+  });
+}
+form.addEventListener('click', e => {
+  const roll = e.target.closest('[data-roll]'), back = e.target.closest('[data-reauto]');
+  if (!roll && !back) return;
+  e.preventDefault();
+  if (roll) AUTO[roll.dataset.roll].roll();
+  if (back) delete state.manual[back.dataset.reauto];
+  applyAuto(); save(); render();
+});
+
+// Older saved files and drafts: add missing pieces, turn a medication table into text
+function normalize(d) {
+  const out = Object.assign(clone(BLANK), d || {});
+  if (!out.seed) {
+    out.seed = newSeed();
+    // files made before automatic fields existed keep their typed values
+    if (d) ['facPhone', 'cell', 'ssn', 'email', 'i1Plan', 'i1Policy', 'i1Group', 'i1Sub', 'i1Rel', 'i2Plan', 'i2Policy', 'i2Group', 'i2Sub', 'i2Rel', 'gName', 'gRel', 'gPhone', 'gEmployer']
+      .forEach(k => { if (d[k]) out.manual[k] = true; });
+  }
+  if (!out.medsText && Array.isArray(d && d.meds)) {
+    out.medsText = d.meds.filter(m => m && m.name).map(m =>
+      [m.name, m.dose, m.route, m.freq].filter(Boolean).join(' ') + (m.ind ? ' for ' + m.ind : '') + (m.last ? ', last ' + m.last : '')).join('\n');
+  }
+  if (out.medsText && !out.medsOther) out.medsOther = out.medsText;
+  delete out.meds; delete out.medsText;
+  ['medSel', 'medBg'].forEach(k => { if (!Array.isArray(out[k])) out[k] = []; });
+  if (!out.medDx || typeof out.medDx !== 'object') out.medDx = {};
+  return out;
+}
+
+/* ---------- Medications: one line of text -> table columns ----------
+   "Apixaban 5 mg PO BID for AFib / stroke prevention, last 0800"
+     -> Apixaban | 5 mg | PO | BID | AFib / stroke prevention | 0800      */
+const ROUTES = ['PO', 'IV', 'IM', 'SQ', 'SC', 'SubQ', 'SL', 'INH', 'Inhaled', 'Neb', 'PR', 'Topical', 'TD', 'Transdermal', 'Nasal', 'IN', 'Ophth', 'Otic', 'NG', 'PEG', 'GT', 'Buccal', 'Patch'];
+const cap = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : '';
+// Frequency: capitalize plain words ("daily" -> "Daily") but keep abbreviations like "q4h" as typed
+const capFreq = t => /^q\d/i.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : cap(t);
+const FREQ_START = /^(prn|daily|bid|tid|qid|qd|qod|qhs|qam|qpm|hs|weekly|monthly|nightly|once|twice|stat|every|at|q\d+\w*)$/i;
+function parseMeds(text) {
+  const items = [];
+  (text || '').split('\n').forEach(line => line.split(';').forEach(part => {
+    // commas also separate medications, except before "last ..."
+    part.split(/,(?!\s*last\b)/i).forEach(p => { if (p.trim()) items.push(p.trim()); });
+  }));
+  return items.map(parseMed);
+}
+function parseMed(t) {
+  const m = { name: '', dose: '', route: '', freq: '', ind: '', last: '' };
+  let x = t.replace(/\s+/g, ' ');
+  let k = x.match(/,?\s*\blast(?:\s+dose)?[:\s]+(.+)$/i);
+  if (k) { m.last = k[1].trim(); x = x.slice(0, k.index).trim(); }
+  k = x.match(/\s+(?:for|—|–|-)\s+(.+)$/i);
+  if (k) { m.ind = cap(k[1].trim()); x = x.slice(0, k.index).trim(); }
+  k = x.match(/^(.+?)\s+(\d[\d.,\/]*\s*(?:mg|mcg|µg|g|mL|ml|L|units?|mEq|%|puffs?|tabs?|caps?|drops?|sprays?|patch(?:es)?)\b\.?)\s*(.*)$/i);
+  let tail = '';
+  if (k) { m.name = k[1]; m.dose = k[2]; tail = k[3]; }
+  else {
+    // no dose: still pick out a route if one is there
+    const words = x.split(' '), i = words.findIndex((w, j) => j > 0 && (ROUTES.some(r => r.toLowerCase() === w.toLowerCase()) || FREQ_START.test(w)));
+    if (i > 0) { m.name = words.slice(0, i).join(' '); tail = words.slice(i).join(' '); } else { m.name = x; }
+  }
+  if (tail) {
+    const [first, ...rest] = tail.split(' ');
+    const route = ROUTES.find(r => r.toLowerCase() === first.toLowerCase());
+    if (route) { m.route = route.length <= 4 ? route.toUpperCase() : route; m.freq = capFreq(rest.join(' ')); }
+    else m.freq = capFreq(tail);
+  }
+  m.name = cap(m.name);
+  return m;
+}
+
+/* =====================================================================
+   MEDICATION PICKER (same list and data as the MARS generator)
+   ===================================================================== */
+const MAX_MEDS = 10;
+const pickOne = list => list[Math.floor(Math.random() * list.length)];
+
+// Database entry -> one face sheet row
+function dbMed(name) {
+  const base = MED_DB[name]; if (!base) return { name, dose: '', route: '', freq: '', ind: '', last: '' };
+  const dx = state.medDx[name] || (MED_DIAGNOSES[name] || [])[0] || '';
+  const d = Object.assign({}, base, (MED_DX_DOSE[name] || {})[dx] || {});
+  return { name, dose: d.str, route: d.route, freq: fmtFreq(d.freq), ind: dx, last: lastDose(d.freq) };
+}
+function fmtFreq(f) {
+  const map = { 'once daily': 'Daily', 'every bedtime': 'Daily at bedtime', 'at bedtime': 'Daily at bedtime', 'every evening': 'Daily in the evening' };
+  if (map[f]) return map[f];
+  return capFreq(f.replace(/^once daily/, 'daily').replace(/^every bedtime/, 'at bedtime'));
+}
+// A plausible last-dose time from the frequency (blank for as-needed)
+function lastDose(f) {
+  f = (f || '').toLowerCase();
+  if (f.includes('prn')) return '';
+  if (/evening meal/.test(f)) return '1800 (prev)';
+  if (/bedtime|evening|\bhs\b/.test(f)) return '2100 (prev)';
+  if (/q8h|tid/.test(f)) return '1400';
+  if (/q6h|qid/.test(f)) return '1200';
+  if (/week/.test(f)) return '';
+  return '0800';
+}
+function pickDx(name) { if (!state.medDx[name]) { const l = MED_DIAGNOSES[name] || []; if (l.length) state.medDx[name] = pickOne(l); } }
+
+// Background medications: random extras, kept until shuffled or the setting changes
+function ensureBg() {
+  const others = parseMeds(state.medsOther).length;
+  const room = Math.max(0, MAX_MEDS - state.medSel.length - others);
+  state.medBg = state.medBg.filter(m => !state.medSel.includes(m) && MED_DB[m]);
+  let want = 0;
+  if (state.medNoise === 'few') want = Math.min(room, state.medBg.length >= 2 && state.medBg.length <= 4 ? state.medBg.length : 2 + Math.floor(Math.random() * 3));
+  if (state.medNoise === 'fill') want = room;
+  if (state.medBg.length > want) state.medBg = state.medBg.slice(0, want);
+  const pool = ALL_MEDS.filter(m => !state.medSel.includes(m) && !state.medBg.includes(m));
+  while (state.medBg.length < want && pool.length) state.medBg.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  state.medBg.forEach(pickDx);
+}
+function shuffleBg() {
+  state.medBg.forEach(m => { if (!state.medSel.includes(m)) delete state.medDx[m]; });
+  state.medBg = []; ensureBg(); save(); render();
+  if (state.medNoise === 'none') toast('Choose "A few more" or "Fill the sheet" to add background medications');
+}
+
+function buildMedGrid() {
+  document.getElementById('medGrid').innerHTML = ALL_MEDS.map(m =>
+    `<label class="med-item" data-med="${esc(m)}"><input type="checkbox" value="${esc(m)}">${esc(m)}</label>`).join('');
+}
+function syncMedGrid() {
+  const full = state.medSel.length >= MAX_MEDS;
+  document.querySelectorAll('#medGrid .med-item').forEach(el => {
+    const cb = el.querySelector('input'), on = state.medSel.includes(cb.value);
+    cb.checked = on; cb.disabled = full && !on;
+    el.classList.toggle('on', on); el.classList.toggle('off', full && !on);
+  });
+  const shown = state.medSel.length + state.medBg.length + parseMeds(state.medsOther).length;
+  document.getElementById('medCount').innerHTML = `<b>${state.medSel.length}</b> ticked · <b>${shown}</b> on the sheet` +
+    (shown > 11 ? ' · <span style="color:#ff8a80">may print on 2 pages</span>' : '');
+  document.getElementById('medSel').innerHTML = state.medSel.map(m => {
+    const list = MED_DIAGNOSES[m] || [], r = dbMed(m);
+    const ctl = list.length > 1
+      ? `<select data-dx="${esc(m)}" aria-label="Indication for ${esc(m)}">${list.map(d => `<option${d === state.medDx[m] ? ' selected' : ''}>${esc(d)}</option>`).join('')}</select>`
+      : `<span class="one">${esc(list[0] || 'No indication listed')}</span>`;
+    return `<div class="med-row"><div class="nm">${esc(m)}<small>${esc([r.dose, r.route, r.freq].filter(Boolean).join(' '))}</small></div>${ctl}
+      <button type="button" class="btn small ghost" data-unpick="${esc(m)}" aria-label="Remove ${esc(m)}">✕</button></div>`;
+  }).join('');
+}
+document.getElementById('medSearch').addEventListener('input', e => {
+  const q = e.target.value.toLowerCase();
+  document.querySelectorAll('#medGrid .med-item').forEach(el => el.style.display = el.dataset.med.toLowerCase().includes(q) ? '' : 'none');
+});
+document.getElementById('medGrid').addEventListener('change', e => {
+  const m = e.target.value; if (!m) return;
+  if (e.target.checked) { if (!state.medSel.includes(m) && state.medSel.length < MAX_MEDS) { state.medSel.push(m); pickDx(m); } }
+  else state.medSel = state.medSel.filter(x => x !== m);
+  e.stopPropagation(); save(); render();
+}, true);
+document.getElementById('medSel').addEventListener('change', e => {
+  const sel = e.target.closest('[data-dx]'); if (!sel) return;
+  state.medDx[sel.dataset.dx] = sel.value; e.stopPropagation(); save(); render();
+}, true);
+document.getElementById('medSel').addEventListener('click', e => {
+  const b = e.target.closest('[data-unpick]'); if (!b) return;
+  state.medSel = state.medSel.filter(x => x !== b.dataset.unpick); save(); render();
+});
+
+/* =====================================================================
+   THE FACE SHEET
+   ===================================================================== */
+const cell = (label, value, flex, cls) => `<div class="c" style="flex:${flex}"><div class="l">${label}</div><div class="v ${cls || ''}">${esc(value)}</div></div>`;
+const cellHtml = (label, html, flex) => `<div class="c" style="flex:${flex}"><div class="l">${label}</div><div class="opts">${html}</div></div>`;
+const row = (cells, top) => `<div class="r${top ? ' top' : ''}">${cells.join('')}</div>`;
+const bar = t => `<div class="bar">${t}</div>`;
+const box = (on, label) => `<span class="ck${on ? ' on' : ''}"></span>${label}`;
+function padRows(list, min) { const out = list.slice(); while (out.length < min) out.push({}); return out; }
+
+function render() {
+  const s = state, age = ageOn(s.dob, s.date);
+  document.getElementById('ageOut').value = age;
+  document.getElementById('ageHint').textContent = s.dob ? `Age is worked out from the date of birth${s.date ? ' as of the sheet date' : ' as of today'}.` : '';
+
+  const allergies = padRows(s.allergies.filter(a => a.allergen || a.reaction || a.severity), 3);
+  ensureBg();
+  const other = parseMeds(s.medsOther);
+  document.getElementById('otherCount').textContent = other.length ? `${other.length} recognized` : '';
+  syncMedGrid();
+  const meds = padRows([...s.medSel.map(dbMed), ...s.medBg.map(dbMed), ...other], 10);
+
+  document.getElementById('paper').innerHTML = `
+    <div class="fs-head">
+      <div><div class="fac">${esc(s.facName) || '&nbsp;'}</div><div class="fac-sub">${esc(s.facAddr)}${s.facAddr && s.facPhone ? '&nbsp;&nbsp;|&nbsp;&nbsp;' : ''}${s.facPhone ? 'Phone ' + esc(s.facPhone) : ''}</div></div>
+      <div class="doc"><b>FACE SHEET</b><i>Simulated record for EMS education only</i></div>
+    </div>
+    <div style="margin-top:6px">
+    ${row([cell('Date', mdy(s.date), 1.6), cell('Time', s.time, 1.1), cell('Medical record #', s.mrn, 2.2), cell('Account #', s.acct, 1.8), cell('Room / bed', s.room, 2.2)], true)}
+    </div>
+
+    ${bar('1. PATIENT DEMOGRAPHICS')}
+    ${row([cell('Last name', s.last, 3.2), cell('First name', s.first, 2.5), cell('M.I.', s.mi, .7), cell('Date of birth', mdy(s.dob), 1.4), cell('Age', age, .6),
+           cellHtml('Sex', box(s.sex === 'M', 'M') + box(s.sex === 'F', 'F') + box(s.sex === 'X', 'X'), 1.3)])}
+    ${row([cell('Address', s.addr, 4.4), cell('Apt #', s.apt, .8), cell('City', s.city, 2.4), cell('State', s.st, 1), cell('Zip', s.zip, 1.4)])}
+    ${row([cell('Home phone', s.homePhone, 1.8), cell('Cell phone', s.cell, 1.8), cell('Email', s.email, 2.6), cell('Social Security #', s.ssn, 2), cell('Preferred language', s.lang, 1.8)])}
+    ${row([cellHtml('Marital status', ['Single', 'Married', 'Divorced', 'Widowed', 'Separated'].map(m => box(s.marital === m, m)).join(''), 4),
+           cell('Race / ethnicity', s.race, 2.4), cell('Religion', s.religion, 1.6), cell('Primary care physician', s.pcp, 2.1)])}
+
+    ${bar('2. ADMISSION INFORMATION')}
+    ${row([cell('Admit date', mdy(s.admitDate), 1.5), cell('Admit time', s.admitTime, 1), cell('Admitted from', s.admitFrom, 2.6), cell('Admitting physician', s.admitPhys, 2.5), cell('Attending physician', s.attendPhys, 2.5)])}
+    ${row([cell('Primary / admitting diagnosis', s.dx1, 5), cell('Secondary diagnoses', s.dx2, 5)])}
+
+    ${bar('3. CODE STATUS &amp; ADVANCE DIRECTIVES')}
+    ${row([cellHtml('Code status', box(s.codeFull, 'Full Code') + box(s.codeDnr, 'DNR') + box(s.codeDni, 'DNI') + box(s.codeComfort, 'Comfort Care'), 4.2),
+           cellHtml('Documents on file', box(s.docPolst, 'POLST') + box(s.docAd, 'Advance Directive') + box(s.docPoa, 'POA'), 3.1),
+           cell('Health care agent / POA (name &amp; phone)', s.agent, 2.8)])}
+
+    ${bar('4. MEDICAL HISTORY')}
+    ${row([`<div class="c" style="flex:6.4;min-height:50px"><div class="l">Past medical history</div><div class="v small">${esc(s.pmh)}</div></div>`,
+           `<div class="c" style="flex:3.6;min-height:50px"><div class="l">Surgical history</div><div class="v small">${esc(s.psh)}</div></div>`])}
+    ${row([cell('Height', s.height, 2.5), cell('Weight', s.weight, 2.5),
+           cellHtml('Mobility / isolation', box(s.mobAmb, 'Ambulatory') + box(s.mobAssist, 'Assist') + box(s.mobBed, 'Bed-bound') + box(s.mobIso, 'Isolation'), 5)])}
+
+    ${bar('5. ALLERGIES')}
+    ${row([cellHtml('Allergy screening', box(s.nkda, 'NKDA (No Known Drug Allergies)') + box(s.latex, 'Latex Allergy') + box(s.food, 'Food Allergy'), 1)])}
+    <table class="fs"><tr><th style="width:40%">Allergen</th><th style="width:40%">Reaction</th><th>Severity</th></tr>
+      ${allergies.map(a => `<tr><td>${esc(a.allergen)}</td><td>${esc(a.reaction)}</td><td>${esc(a.severity)}</td></tr>`).join('')}
+    </table>
+
+    ${bar('6. CURRENT MEDICATIONS')}
+    <table class="fs"><tr><th style="width:23%">Medication</th><th style="width:10%">Dose</th><th style="width:7%">Route</th><th style="width:17%">Frequency</th><th style="width:30%">Indication</th><th>Last dose</th></tr>
+      ${meds.map(m => `<tr><td>${esc(m.name)}</td><td>${esc(m.dose)}</td><td>${esc(m.route)}</td><td>${esc(m.freq)}</td><td>${esc(m.ind)}</td><td>${esc(m.last)}</td></tr>`).join('')}
+    </table>
+
+    ${bar('7. FAMILY / EMERGENCY CONTACTS')}
+    ${row([cell('Contact 1 name', s.c1Name, 3.4), cell('Relationship', s.c1Rel, 1.8), cell('Phone', s.c1Phone, 2.4), cell('Alternate phone', s.c1Alt, 2.4)])}
+    ${row([cell('Contact 2 name', s.c2Name, 3.4), cell('Relationship', s.c2Rel, 1.8), cell('Phone', s.c2Phone, 2.4), cell('Alternate phone', s.c2Alt, 2.4)])}
+
+    ${bar('8. BILLING &amp; INSURANCE')}
+    ${row([cell('Primary insurance', s.i1Plan, 2.8), cell('Policy / member #', s.i1Policy, 2), cell('Group #', s.i1Group, 1.4), cell('Subscriber name', s.i1Sub, 2.4), cell('Relation', s.i1Rel, 1.4)])}
+    ${row([cell('Secondary insurance', s.i2Plan, 2.8), cell('Policy / member #', s.i2Policy, 2), cell('Group #', s.i2Group, 1.4), cell('Subscriber name', s.i2Sub, 2.4), cell('Relation', s.i2Rel, 1.4)])}
+    ${row([cell('Guarantor / responsible party', s.gName, 3.4), cell('Relationship', s.gRel, 1.8), cell('Phone', s.gPhone, 2.4), cell('Employer', s.gEmployer, 2.4)])}
+
+    <div class="fs-foot"><span>${esc(s.facName)}${s.facName ? ' • ' : ''}Face Sheet</span><span>Page 1 of 1</span><span>${esc(s.program)}</span></div>`;
+  document.title = (s.last ? `${s.last}, ${s.first} — ` : '') + 'Face Sheet Generator';
+}
+
+buildMedGrid();
+fillForm();
+render();
+</script>
+</body>
+</html>
